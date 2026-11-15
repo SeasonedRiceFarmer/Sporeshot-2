@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/terrain.png" id="1_0el3v"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/ledges.png" id="2_a1boq"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/details.png" id="3_8ow62"]
+[ext_resource type="Script" path="res://maps/bouncer.gd" id="4_hcbv8"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/bounce_mushrooms_squished.png" id="5_u5djq"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/bounce_mushrooms.png" id="6_1vacl"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/bounce_cloud.png" id="7_bf1k5"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/vine_trampoline.png" id="8_nvi3e"]
+[ext_resource type="Script" path="res://maps/moving_platform.gd" id="9_mc8ta"]
+[ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/moving_log.png" id="10_lhiuy"]
+[ext_resource type="Script" path="res://maps/kill_zone.gd" id="11_ukqy8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_234rb"]
+size = Vector2(106, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ac8go"]
+size = Vector2(130, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rdb8o"]
+size = Vector2(102, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hyt1v"]
+size = Vector2(46, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jgmw2"]
+size = Vector2(46, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pw46o"]
+size = Vector2(68, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o7pyn"]
+size = Vector2(78, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h375o"]
+size = Vector2(64, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mie04"]
+size = Vector2(1952, 60)
+
+[node name="Map01SkyGrove" type="Node2D" unique_id=187998124]
+texture_filter = 1
+
+[node name="Terrain" type="Sprite2D" parent="." unique_id=1130978895]
+scale = Vector2(2, 2)
+texture = ExtResource("1_0el3v")
+centered = false
+
+[node name="Ledges" type="Sprite2D" parent="." unique_id=719785986]
+scale = Vector2(2, 2)
+texture = ExtResource("2_a1boq")
+centered = false
+
+[node name="Details" type="Sprite2D" parent="." unique_id=1423137657]
+scale = Vector2(2, 2)
+texture = ExtResource("3_8ow62")
+centered = false
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1299134040]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Ground" unique_id=2060226007]
+polygon = PackedVector2Array(32, 260, 140, 260, 140, 240, 238, 240, 238, 260, 302, 260, 302, 278, 294, 286.8, 286, 295.6, 278, 304.4, 270, 313.2, 262, 322, 254, 330.8, 246, 339.6, 238, 348.4, 230, 357.2, 222, 364, 214, 364, 206, 364, 198, 364, 190, 364, 182, 364, 174, 364, 166, 364, 158, 364, 150, 364, 142, 364, 134, 364, 126, 364, 118, 364, 110, 363.8, 102, 355, 94, 346.2, 86, 337.4, 78, 328.6, 70, 319.8, 62, 311, 54, 302.2, 46, 293.4, 38, 284.6, 32, 278)
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="Ground" unique_id=1260010039]
+polygon = PackedVector2Array(384, 240, 472, 240, 472, 228, 542, 228, 542, 240, 666, 240, 666, 258, 658, 266.8, 650, 275.6, 642, 284.4, 634, 293.2, 626, 302, 618, 310.8, 610, 319.6, 602, 328.4, 594, 337.2, 586, 344, 578, 344, 570, 344, 562, 344, 554, 344, 546, 344, 538, 344, 530, 344, 522, 344, 514, 344, 506, 344, 498, 344, 490, 344, 482, 344, 474, 344, 466, 344, 458, 339.4, 450, 330.6, 442, 321.8, 434, 313, 426, 304.2, 418, 295.4, 410, 286.6, 402, 277.8, 394, 269, 386, 260.2, 384, 258)
+
+[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="Ground" unique_id=1083871149]
+polygon = PackedVector2Array(840, 264, 960, 264, 960, 244, 1000, 244, 1000, 224, 1122, 224, 1122, 282, 1114, 290.8, 1106, 299.6, 1098, 308.4, 1090, 317.2, 1082, 326, 1074, 334.8, 1066, 343.6, 1058, 352.4, 1050, 361.2, 1042, 368, 1034, 368, 1026, 368, 1018, 368, 1010, 368, 1002, 368, 994, 368, 986, 368, 978, 368, 970, 368, 962, 368, 954, 368, 946, 368, 938, 368, 930, 368, 922, 368, 914, 363.4, 906, 354.6, 898, 345.8, 890, 337, 882, 328.2, 874, 319.4, 866, 310.6, 858, 301.8, 850, 293, 842, 284.2, 840, 282)
+
+[node name="LedgePlatforms" type="StaticBody2D" parent="." unique_id=517856354]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LedgePlatforms" unique_id=1332883060]
+position = Vector2(141, 196)
+shape = SubResource("RectangleShape2D_234rb")
+one_way_collision = true
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="LedgePlatforms" unique_id=1113364445]
+position = Vector2(509, 124)
+shape = SubResource("RectangleShape2D_ac8go")
+one_way_collision = true
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="LedgePlatforms" unique_id=558913684]
+position = Vector2(927, 204)
+shape = SubResource("RectangleShape2D_rdb8o")
+one_way_collision = true
+
+[node name="BounceMushroom1" type="Area2D" parent="." unique_id=1255325079]
+position = Vector2(582, 210)
+script = ExtResource("4_hcbv8")
+bounce_speed = 620.0
+squished_texture = ExtResource("5_u5djq")
+
+[node name="Sprite2D" type="Sprite2D" parent="BounceMushroom1" unique_id=194188826]
+scale = Vector2(2, 2)
+texture = ExtResource("6_1vacl")
+centered = false
+region_enabled = true
+region_rect = Rect2(291, 105, 31, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BounceMushroom1" unique_id=1570606919]
+position = Vector2(31, 7)
+shape = SubResource("RectangleShape2D_hyt1v")
+
+[node name="BounceMushroom2" type="Area2D" parent="." unique_id=1477145588]
+position = Vector2(834, 234)
+script = ExtResource("4_hcbv8")
+bounce_speed = 620.0
+squished_texture = ExtResource("5_u5djq")
+
+[node name="Sprite2D" type="Sprite2D" parent="BounceMushroom2" unique_id=1205939938]
+scale = Vector2(2, 2)
+texture = ExtResource("6_1vacl")
+centered = false
+region_enabled = true
+region_rect = Rect2(417, 117, 31, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BounceMushroom2" unique_id=1635747472]
+position = Vector2(31, 7)
+shape = SubResource("RectangleShape2D_jgmw2")
+
+[node name="BounceCloud" type="Area2D" parent="." unique_id=802945501]
+position = Vector2(722, 114)
+script = ExtResource("4_hcbv8")
+bounce_speed = 560.0
+
+[node name="Sprite2D" type="Sprite2D" parent="BounceCloud" unique_id=1126243773]
+scale = Vector2(2, 2)
+texture = ExtResource("7_bf1k5")
+centered = false
+region_enabled = true
+region_rect = Rect2(361, 57, 38, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BounceCloud" unique_id=561525863]
+position = Vector2(38, 10)
+shape = SubResource("RectangleShape2D_pw46o")
+
+[node name="VineTrampoline" type="Area2D" parent="." unique_id=234521792]
+position = Vector2(302, 274)
+script = ExtResource("4_hcbv8")
+bounce_speed = 540.0
+
+[node name="Sprite2D" type="Sprite2D" parent="VineTrampoline" unique_id=2091780968]
+scale = Vector2(2, 2)
+texture = ExtResource("8_nvi3e")
+centered = false
+region_enabled = true
+region_rect = Rect2(151, 137, 41, 14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VineTrampoline" unique_id=1009726585]
+position = Vector2(41, 12)
+shape = SubResource("RectangleShape2D_o7pyn")
+
+[node name="MovingLog" type="AnimatableBody2D" parent="." unique_id=850982510]
+position = Vector2(678, 230)
+script = ExtResource("9_mc8ta")
+
+[node name="Sprite2D" type="Sprite2D" parent="MovingLog" unique_id=1328889781]
+scale = Vector2(2, 2)
+texture = ExtResource("10_lhiuy")
+centered = false
+region_enabled = true
+region_rect = Rect2(339, 115, 36, 10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MovingLog" unique_id=1982196982]
+position = Vector2(34, 6)
+shape = SubResource("RectangleShape2D_h375o")
+one_way_collision = true
+
+[node name="Spawn" type="Marker2D" parent="." unique_id=60197014]
+position = Vector2(420, 207)
+
+[node name="KillZone" type="Area2D" parent="." unique_id=1115285181]
+script = ExtResource("11_ukqy8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone" unique_id=1222735467]
+position = Vector2(576, 450)
+shape = SubResource("RectangleShape2D_mie04")

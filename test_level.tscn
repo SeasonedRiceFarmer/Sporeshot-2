@@ -3,47 +3,17 @@
 [ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player.tscn" id="1_k1twm"]
 [ext_resource type="PackedScene" path="res://backdrop/backdrop.tscn" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://ui/wave_banner/wave_hud.tscn" id="3_wave_hud"]
-[ext_resource type="PackedScene" uid="uid://daot7e1gvatpf" path="res://enemies/mushroom.tscn" id="4_kyygw"]
-[ext_resource type="PackedScene" uid="uid://crt5jyu4nj5f6" path="res://enemies/flying_eye.tscn" id="5_nnqur"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_gojnm"]
-size = Vector2(1000, 40)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1c2mv"]
-size = Vector2(160, 20)
+[ext_resource type="PackedScene" path="res://maps/map01_sky_grove/map01_sky_grove.tscn" id="4_map01"]
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
 [node name="Backdrop" parent="." unique_id=1758627554 instance=ExtResource("2_backdrop")]
 
-[node name="Ground" type="StaticBody2D" parent="." unique_id=1971775483]
-position = Vector2(0, 100)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1466860704]
-shape = SubResource("RectangleShape2D_gojnm")
-
-[node name="ColorRect" type="ColorRect" parent="Ground" unique_id=785077139]
-offset_left = -500.0
-offset_top = -20.0
-offset_right = 500.0
-offset_bottom = 20.0
-color = Color(0.29, 0.45, 0.25, 1)
-
-[node name="Platform" type="StaticBody2D" parent="." unique_id=209298600]
-position = Vector2(180, 10)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform" unique_id=1441931504]
-shape = SubResource("RectangleShape2D_1c2mv")
-
-[node name="ColorRect" type="ColorRect" parent="Platform" unique_id=1639965976]
-offset_left = -80.0
-offset_top = -10.0
-offset_right = 80.0
-offset_bottom = 10.0
-color = Color(0.45, 0.33, 0.22, 1)
+[node name="Map01SkyGrove" parent="." instance=ExtResource("4_map01")]
+position = Vector2(-576, -115)
 
 [node name="Player" parent="." unique_id=2108683751 instance=ExtResource("1_k1twm")]
-position = Vector2(0, 0)
+position = Vector2(-156, 92)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
