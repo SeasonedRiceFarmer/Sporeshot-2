@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://crt5jyu4nj5f6" path="res://enemies/flying_eye.tscn" id="5_nnqur"]
 [ext_resource type="PackedScene" uid="uid://dfsotogka6ghc" path="res://enemies/goblin.tscn" id="6_douf0"]
 [ext_resource type="PackedScene" uid="uid://b3me0o1hgof2v" path="res://enemies/skeleton.tscn" id="7_ppewu"]
+[ext_resource type="PackedScene" path="res://ui/hearts/heart_hud.tscn" id="8_hearts"]
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
@@ -39,3 +40,5 @@ layer = 10
 
 [node name="WaveHUD" parent="HUD" unique_id=482438653 instance=ExtResource("3_wave_hud")]
 ui_scale = 2
+
+[node name="HeartHUD" parent="HUD" instance=ExtResource("8_hearts")]

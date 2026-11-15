@@ -27,6 +27,7 @@ texture_filter = 1
 sprite_frames = ExtResource("1_tci4y")
 animation = &"attack_with_stun"
 autoplay = "idle"
+offset = Vector2(0, 0.5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1960784927]
 position = Vector2(0, 16.5)

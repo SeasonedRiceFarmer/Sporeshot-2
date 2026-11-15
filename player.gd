@@ -20,6 +20,9 @@ const ANCHOR_RADIUS = 10.0
 const FEET = Vector2(0, 33)
 const STEEP_ANGLE = PI / 6
 const DOUBLE_JUMP_EFFECT = preload("res://double_jump_effect.tscn")
+const MAX_HEARTS = 3
+
+signal hearts_changed(hearts: int)
 
 @export var launch_power := 5.0
 @export var max_launch_speed := 750.0
@@ -34,6 +37,7 @@ var slide_time := 0.0
 var launching := false
 var can_launch := true
 var jumps_left := MAX_JUMPS
+var hearts := MAX_HEARTS
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Sprite2D = $AimArrow
@@ -42,6 +46,7 @@ var jumps_left := MAX_JUMPS
 
 
 func _ready() -> void:
+	add_to_group("player")
 	var dot := aim_line.get_child(0)
 	for i in DOT_COUNT - 1:
 		aim_line.add_child(dot.duplicate())
@@ -134,6 +139,14 @@ func launch(pull: Vector2) -> void:
 	can_launch = false
 	sprite.flip_h = velocity.x > 0
 	sprite.play("fling")
+
+
+# Called by the map's kill zone when the player falls off.
+func lose_heart() -> void:
+	hearts = maxi(hearts - 1, 0)
+	hearts_changed.emit(hearts)
+	if hearts == 0:
+		pass  # TODO: out of hearts -> game over / restart. For now the player just keeps respawning.
 
 
 # Called by an Enemy when this player's fling hits it: bounce back off it and get the fling back.
