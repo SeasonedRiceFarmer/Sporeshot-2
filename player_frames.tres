@@ -522,6 +522,14 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_c14ex")
+}],
+"loop": false,
+"name": &"fling",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_lyuo3")
 }, {
 "duration": 1.0,
