@@ -19,6 +19,12 @@ const MAX_JUMPS = 2
 const ANCHOR_RADIUS = 10.0
 const FEET = Vector2(0, 33)
 const DOUBLE_JUMP_EFFECT = preload("res://double_jump_effect.tscn")
+const SLAM_EFFECT = preload("res://slam_effect.tscn")
+const SLAM_ANGLE = PI / 4
+const SLAM_HEIGHT = 80.0
+const DUST_MIN_SPEED = 40.0
+const DUST_DEPTH = 4.0
+const DUST_INSET = 8.0
 
 @export var launch_power := 5.0
 @export var max_launch_speed := 750.0
@@ -29,13 +35,17 @@ var drag_start := Vector2.ZERO
 var dragging := false
 var launch_timer := 0.0
 var launching := false
+var slamming := false
+var slam_start_y := 0.0
 var can_launch := true
 var jumps_left := MAX_JUMPS
+var surface_images := {}
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Sprite2D = $AimArrow
 @onready var aim_line: Node2D = $AimLine
 @onready var anchor: Node2D = $AimAnchor/Circle
+@onready var dust: CPUParticles2D = $Dust
 
 
 func _ready() -> void:
@@ -80,7 +90,12 @@ func _physics_process(delta: float) -> void:
 		launch_timer += delta
 		velocity.x = move_toward(velocity.x, 0, friction() * delta)
 		move_and_slide()
-		if launch_timer >= min_launch_time and (is_on_floor() or is_on_wall()):
+		if slamming:
+			if is_on_floor():
+				launching = false
+				if global_position.y - slam_start_y > SLAM_HEIGHT:
+					spawn_effect(SLAM_EFFECT)
+		elif launch_timer >= min_launch_time and (is_on_floor() or is_on_wall()):
 			launching = false
 		elif launch_timer >= max_launch_time:
 			launching = false
@@ -89,7 +104,7 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("jump") and jumps_left > 0:
 		if not is_on_floor():
-			spawn_double_jump_effect()
+			spawn_effect(DOUBLE_JUMP_EFFECT)
 		velocity.y = JUMP_VELOCITY
 		jumps_left -= 1
 
@@ -106,17 +121,45 @@ func _physics_process(delta: float) -> void:
 	if direction:
 		sprite.flip_h = direction > 0
 	sprite.play("run" if velocity.x != 0 else "idle")
+	update_dust()
 
 
 func friction() -> float:
 	return GROUND_FRICTION if is_on_floor() else AIR_FRICTION
 
 
-func spawn_double_jump_effect() -> void:
-	var effect: AnimatedSprite2D = DOUBLE_JUMP_EFFECT.instantiate()
+func spawn_effect(scene: PackedScene) -> void:
+	var effect: AnimatedSprite2D = scene.instantiate()
 	get_parent().add_child(effect)
 	effect.global_position = global_position + FEET
 	effect.animation_finished.connect(effect.queue_free)
+
+
+func update_dust() -> void:
+	var floor_hit := move_and_collide(Vector2(0, DUST_DEPTH), true)
+	dust.emitting = floor_hit != null and absf(velocity.x) > DUST_MIN_SPEED
+	if not dust.emitting:
+		return
+	dust.direction = Vector2(-signf(velocity.x), -1)
+	var point := floor_hit.get_position()
+	point.x = move_toward(point.x, global_position.x, DUST_INSET)
+	point.y += DUST_DEPTH
+	dust.color = surface_color(floor_hit.get_collider(), point)
+
+
+func surface_color(body: Node, point: Vector2) -> Color:
+	var sprites := body.get_parent().find_children("*", "Sprite2D", true, false)
+	sprites.reverse()
+	for s: Sprite2D in sprites:
+		var local := s.to_local(point)
+		if s.is_pixel_opaque(local):
+			if not surface_images.has(s.texture):
+				surface_images[s.texture] = s.texture.get_image()
+			var pixel := Vector2i(local - s.get_rect().position)
+			if s.region_enabled:
+				pixel += Vector2i(s.region_rect.position)
+			return surface_images[s.texture].get_pixelv(pixel)
+	return dust.color
 
 
 func launch_velocity(pull: Vector2) -> Vector2:
@@ -128,6 +171,9 @@ func launch(pull: Vector2) -> void:
 	launch_timer = 0.0
 	launching = true
 	can_launch = false
+	slamming = absf(velocity.angle_to(Vector2.DOWN)) < SLAM_ANGLE
+	slam_start_y = global_position.y
+	dust.emitting = false
 	sprite.flip_h = velocity.x > 0
 	sprite.play("fling")
 

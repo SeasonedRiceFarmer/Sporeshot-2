@@ -16,6 +16,13 @@ region = Rect2(16, 64, 16, 16)
 atlas = ExtResource("4_w26ea")
 region = Rect2(8, 0, 8, 8)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_espzt"]
+atlas = ExtResource("4_w26ea")
+region = Rect2(16, 0, 8, 8)
+
+[sub_resource type="Gradient" id="Gradient_emlp7"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
 [node name="Player" type="CharacterBody2D" unique_id=890181552]
 position = Vector2(1, 2)
 collision_layer = 2
@@ -49,3 +56,21 @@ texture = SubResource("AtlasTexture_2hs0m")
 
 [node name="Circle" type="Node2D" parent="AimAnchor" unique_id=467203851]
 visible = false
+
+[node name="Dust" type="CPUParticles2D" parent="." unique_id=1573090434]
+texture_filter = 1
+position = Vector2(0, 33)
+emitting = false
+amount = 16
+texture = SubResource("AtlasTexture_espzt")
+lifetime = 0.4
+direction = Vector2(-1, -1)
+spread = 30.0
+gravity = Vector2(0, 400)
+initial_velocity_min = 30.0
+initial_velocity_max = 70.0
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_emlp7")
+hue_variation_min = -0.03
+hue_variation_max = 0.03

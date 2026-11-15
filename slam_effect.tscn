@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://bthiu72vp3n3g"]
+
+[ext_resource type="Texture2D" uid="uid://btmdolwfd8lja" path="res://PVFX_Foundry/ground_slam.png" id="1_n2wku"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pma55"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(0, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4vpod"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(128, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_74pf2"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(256, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_viwh0"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(384, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kbwqy"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(512, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_65m4h"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(640, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c4e47"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(768, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gg1a7"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(896, 0, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2fcl3"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(0, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t8aar"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(128, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3bh2b"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(256, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3k3pg"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(384, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ppx1"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(512, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3mf7n"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(640, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ey66r"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(768, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nmidi"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(896, 64, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_28ibo"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(0, 128, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8igok"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(128, 128, 128, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e1wgc"]
+atlas = ExtResource("1_n2wku")
+region = Rect2(256, 128, 128, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_eguco"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pma55")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4vpod")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_74pf2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_viwh0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kbwqy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_65m4h")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c4e47")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gg1a7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2fcl3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t8aar")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3bh2b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3k3pg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2ppx1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3mf7n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ey66r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nmidi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_28ibo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8igok")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e1wgc")
+}],
+"loop": 0,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="SlamEffect" type="AnimatedSprite2D" unique_id=1836589510]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_eguco")
+autoplay = "default"
+offset = Vector2(0, -12)
