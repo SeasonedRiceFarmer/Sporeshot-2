@@ -13,6 +13,7 @@ The folders here mirror the game folders that use the art:
 |---|---|---|
 | `backdrop/backdrop.pxo` | `backdrop/textures/*.png` | `backdrop/backdrop.tscn` |
 | `ui/wave_banner.pxo` | `ui/wave_banner/textures/*.png` | `ui/wave_banner/wave_hud.tscn` |
+| `maps/map01_toadstool_isle.pxo` | not exported yet | not in the game yet |
 
 ## Editing art
 
