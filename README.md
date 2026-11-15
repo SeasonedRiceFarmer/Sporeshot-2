@@ -13,3 +13,15 @@ You can use either:
 | Keyboard | Mouse |
 | --- | --- |
 | WASD or arrow keys | Hold/drag to shoot |
+
+## Credits
+
+| Asset | Creator | Used for |
+| --- | --- | --- |
+| [Forest Monsters 2D Pixel Art](https://monopixelart.itch.io/forest-monsters-pixel-art) | MonoPixelArt | Player |
+| [Monsters Creatures Fantasy](https://luizmelo.itch.io/monsters-creatures-fantasy) | Luiz Melo | Mushroom, Flying Eye, Goblin and Skeleton enemies |
+| [2D Pixel Art Minotaur Sprites](https://elthen.itch.io/2d-pixel-art-minotaur-sprites) | Elthen | Minotaur enemy |
+| [PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) | nerijs | Ground slam effect |
+| [Free Pixel Effects Pack](https://opengameart.org/content/free-pixel-effects-pack) | CodeManu | Double jump effect |
+| [CC0 Arrows](https://opengameart.org/content/cc0-arrows) | knekko | Aim arrow |
+| [Shape Particles](https://opengameart.org/content/shape-particles) | iyol | Aim dots and walking dust |
