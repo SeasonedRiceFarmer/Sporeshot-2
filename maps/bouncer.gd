@@ -9,6 +9,7 @@ extends Area2D
 
 
 func _ready() -> void:
+	collision_mask = 1 | 2 | 4  # world, player, enemies
 	body_entered.connect(_on_body_entered)
 
 

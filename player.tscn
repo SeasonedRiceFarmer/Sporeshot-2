@@ -18,6 +18,7 @@ region = Rect2(8, 0, 8, 8)
 
 [node name="Player" type="CharacterBody2D" unique_id=890181552]
 position = Vector2(1, 2)
+collision_layer = 2
 script = ExtResource("2_253zj")
 metadata/_edit_group_ = true
 
