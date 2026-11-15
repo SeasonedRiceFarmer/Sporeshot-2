@@ -14,8 +14,8 @@ signal knocked_out(enemy: Enemy)
 @export var min_damage_per_hit := 5.0  ## weakest fling
 @export var max_damage_per_hit := 15.0  ## full-power fling
 @export var label_offset := Vector2(0, -34)  ## where the damage number sits
-@export var attack_knockback := Vector2(380, -250)  ## base push on the player at 0 damage (x = sideways)
-@export var attack_damage := 8.0  ## added to the player's number per hit
+@export var attack_knockback := Vector2(440, -280)  ## base push on the player at 0 damage (x = sideways)
+@export var attack_damage := 10.0  ## added to the player's number per hit
 @export var art_faces_right := true  ## which way the sprite art looks when not flipped
 
 const PLAYER_LAYER := 2
@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		return
 	hit_cooldown -= delta
 	for body in hurtbox.get_overlapping_bodies():
-		if body.get("launching") and body.get("hurt_timer") < 0.6:
+		if body.get("launching") and body.get("hurt_timer") < 0.35:  # flings count again 0.15s after being hit
 			_try_hit(body)  # the player's fling always wins
 		elif attacking and body.has_method("get_hit") and body.get("hurt_timer") <= 0.0:
 			_hit_player(body)

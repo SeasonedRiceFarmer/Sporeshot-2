@@ -236,14 +236,14 @@ size = Vector2(20, 34)
 
 [node name="Goblin" type="CharacterBody2D" unique_id=1062970565]
 script = ExtResource("enemy_script")
-attack_damage = 6.0
-walk_speed = 95.0
-windup = 0.3
-lunge_speed = 380.0
+walk_speed = 130.0
+windup = 0.22
+lunge_speed = 430.0
 lunge_time = 0.2
-attack_cooldown = 0.9
-attack_knockback = Vector2(330, -230)
-weight = 0.9
+attack_cooldown = 0.6
+attack_knockback = Vector2(390, -260)
+attack_damage = 8.0
+jump_velocity = -470.0
 
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=496031315]

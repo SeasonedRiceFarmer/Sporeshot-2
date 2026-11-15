@@ -2,12 +2,12 @@ extends Enemy
 # Flying enemy AI: drift around above the player, then flash a warning and dive at them.
 
 @export var hover_height := 80.0  ## how far above the player it hangs around
-@export var drift_speed := 70.0
-@export var windup := 0.5
-@export var dive_speed := 360.0
+@export var drift_speed := 95.0
+@export var windup := 0.35
+@export var dive_speed := 460.0
 @export var dive_time := 0.6
-@export var attack_cooldown := 2.4
-@export var notice_range := 320.0  ## only dives when the player is this close
+@export var attack_cooldown := 1.5
+@export var notice_range := 380.0  ## only dives when the player is this close
 
 var state := &"hover"
 var timer := 1.5

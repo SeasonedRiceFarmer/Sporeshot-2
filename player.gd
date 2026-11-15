@@ -21,7 +21,8 @@ const FEET = Vector2(0, 33)
 const DOUBLE_JUMP_EFFECT = preload("res://double_jump_effect.tscn")
 const SLAM_EFFECT = preload("res://slam_effect.tscn")
 const SLAM_ANGLE = PI / 4
-const SLAM_HEIGHT = 80.0
+const SLAM_HEIGHT = 40.0  # minimum drop for a slam to count
+const SLAM_RADIUS = 72.0  # how far sideways the shockwave reaches
 const DUST_MIN_SPEED = 40.0
 const DUST_DEPTH = 4.0
 const DUST_INSET = 8.0
@@ -44,10 +45,10 @@ var can_launch := true
 var jumps_left := MAX_JUMPS
 var surface_images := {}
 var hearts := MAX_HEARTS
-var hurt_timer := 0.0  # > 0 right after an enemy hit: invincible and flickering
+var hurt_timer := 0.0  # > 0 for 0.5s after an enemy hit: invincible and flickering
 var damage := 0.0  # Smash-style number: enemy hits raise it, knockback grows with it, resets on losing a heart
 var damage_label: DamageLabel
-const DAMAGE_FOR_DOUBLE_KNOCKBACK = 80.0  # at this number, enemy hits push twice as far
+const DAMAGE_FOR_DOUBLE_KNOCKBACK = 60.0  # at this number, enemy hits push twice as far
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Sprite2D = $AimArrow
@@ -107,6 +108,7 @@ func _physics_process(delta: float) -> void:
 				launching = false
 				if global_position.y - slam_start_y > SLAM_HEIGHT:
 					spawn_effect(SLAM_EFFECT)
+					slam_shockwave(global_position.y - slam_start_y)
 		elif launch_timer >= min_launch_time and (is_on_floor() or is_on_wall()):
 			launching = false
 		elif launch_timer >= max_launch_time:
@@ -190,6 +192,20 @@ func launch(pull: Vector2) -> void:
 	sprite.play("fling")
 
 
+# Landing a downslam knocks nearby enemies up and away; a higher drop hits harder.
+func slam_shockwave(fall: float) -> void:
+	var power := clampf(fall / 220.0, 0.45, 1.0)
+	var feet := global_position + FEET
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.is_out or enemy.hit_cooldown > 0.0:  # already hit by the slam itself
+			continue
+		var d: Vector2 = enemy.global_position - feet
+		if absf(d.x) < SLAM_RADIUS and d.y > -70.0 and d.y < 40.0:
+			var side := signf(d.x) if d.x != 0.0 else 1.0
+			enemy.take_hit(Vector2(side * 0.6, -1.0) * 700.0, power, feet)
+	HitFx.shake(get_viewport(), 3.0 + 5.0 * power)
+
+
 # Called by the map's kill zone when the player falls off.
 func lose_heart() -> void:
 	hearts = maxi(hearts - 1, 0)
@@ -205,7 +221,7 @@ func lose_heart() -> void:
 func get_hit(knockback: Vector2, amount := 8.0) -> void:
 	if hurt_timer > 0.0:
 		return
-	hurt_timer = 1.0
+	hurt_timer = 0.5
 	damage += amount
 	damage_label.set_damage(damage)
 	velocity = knockback * (1.0 + damage / DAMAGE_FOR_DOUBLE_KNOCKBACK)
