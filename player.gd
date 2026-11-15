@@ -18,19 +18,16 @@ const DOT_MAX_SCALE = 0.8
 const MAX_JUMPS = 2
 const ANCHOR_RADIUS = 10.0
 const FEET = Vector2(0, 33)
-const STEEP_ANGLE = PI / 6
 const DOUBLE_JUMP_EFFECT = preload("res://double_jump_effect.tscn")
 
 @export var launch_power := 5.0
 @export var max_launch_speed := 750.0
 @export var min_launch_time := 0.15
-@export var max_launch_time := 2.0
-@export var steep_launch_time := 1.0
+@export var max_launch_time := 1.0
 
 var drag_start := Vector2.ZERO
 var dragging := false
 var launch_timer := 0.0
-var slide_time := 0.0
 var launching := false
 var can_launch := true
 var jumps_left := MAX_JUMPS
@@ -85,7 +82,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if launch_timer >= min_launch_time and (is_on_floor() or is_on_wall()):
 			launching = false
-		elif launch_timer >= slide_time:
+		elif launch_timer >= max_launch_time:
 			launching = false
 			jumps_left = maxi(jumps_left, 1)
 		return
@@ -129,7 +126,6 @@ func launch_velocity(pull: Vector2) -> Vector2:
 func launch(pull: Vector2) -> void:
 	velocity = launch_velocity(pull)
 	launch_timer = 0.0
-	slide_time = steep_launch_time if absf(velocity.angle_to(Vector2.UP)) < STEEP_ANGLE else max_launch_time
 	launching = true
 	can_launch = false
 	sprite.flip_h = velocity.x > 0
