@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://ui/hearts/heart_hud.tscn" id="8_hearts"]
 [ext_resource type="PackedScene" path="res://ui/hearts/damage_vignette.tscn" id="9_vignette"]
 [ext_resource type="PackedScene" path="res://waves/wave_manager.tscn" id="10_waves"]
+[ext_resource type="PackedScene" path="res://camera/game_camera.tscn" id="11_camera"]
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
@@ -18,8 +19,7 @@ position = Vector2(-864, -115)
 [node name="Player" parent="." unique_id=2108683751 instance=ExtResource("1_k1twm")]
 position = Vector2(-240, 108)
 
-[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
-zoom = Vector2(2, 2)
+[node name="GameCamera" parent="." instance=ExtResource("11_camera")]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10

@@ -8,6 +8,7 @@ extends Enemy
 @export var dive_time := 0.6
 @export var attack_cooldown := 1.5
 @export var notice_range := 380.0  ## only dives when the player is this close
+@export var far_boost := 2.5  ## flies this many times faster while further than notice_range
 
 var state := &"hover"
 var timer := 1.5
@@ -30,7 +31,9 @@ func _behavior(delta: float) -> void:
 				velocity = velocity.move_toward(Vector2.ZERO, 300.0 * delta)
 				return
 			var goal := player.global_position + Vector2(sin(wobble * 0.9) * 60.0, -hover_height + sin(wobble * 2.0) * 10.0)
-			velocity = velocity.move_toward((goal - global_position).limit_length(drift_speed), 240.0 * delta)
+			var far := global_position.distance_to(player.global_position) > notice_range
+			var speed := drift_speed * (far_boost if far else 1.0)
+			velocity = velocity.move_toward((goal - global_position).limit_length(speed), 400.0 * delta)
 			face(signf(player.global_position.x - global_position.x))
 			if timer <= 0.0 and global_position.distance_to(player.global_position) < notice_range:
 				state = &"windup"

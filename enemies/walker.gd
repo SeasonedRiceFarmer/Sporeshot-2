@@ -12,6 +12,9 @@ extends Enemy
 @export var attack_cooldown := 0.8
 @export var jump_velocity := -430.0  ## upward speed of a jump (more negative = higher)
 @export var max_gap := 190.0  ## widest gap it will try to jump across
+@export var far_distance := 280.0  ## beyond this from the player it sprints and takes big leaps
+@export var sprint_multiplier := 1.6  ## walk speed boost while far away
+@export var leap_reach := 340.0  ## widest gap it will leap while far away (e.g. the big central pit)
 @export var walk_animation := &"run"
 
 const GRAVITY := 980.0
@@ -44,6 +47,8 @@ func _behavior(delta: float) -> void:
 				return
 			var move := dir
 			var dy := 0.0
+			var far := player != null and global_position.distance_to(player.global_position) > far_distance
+			var speed := walk_speed * (sprint_multiplier if far else 1.0)
 			if player:
 				var dx := player.global_position.x - global_position.x
 				dy = player.global_position.y + 16.0 - global_position.y  # player centre vs ours
@@ -59,23 +64,25 @@ func _behavior(delta: float) -> void:
 					_jump(clampf(absf(dx) + 10.0, 40.0, 160.0))  # player is above, on something: jump up to them
 					return
 			if move != 0.0 and not ground_ahead(move):
-				var gap := _landing_distance(move)
+				var gap := _landing_distance(move, leap_reach if far else max_gap)
 				if dy > 40.0 and _ground_below(move):
 					pass  # player is below and it's a safe drop: walk off and follow
 				elif gap > 0.0 and jump_timer <= 0.0:
 					_jump(gap + 44.0)  # aim well past the far edge
 					return
+				elif player:
+					move = 0.0  # can't get across yet: wait at the edge, facing the player
 				else:
 					dir = -dir
 					move = 0.0
 			if move != 0.0 and is_on_wall() and jump_timer <= 0.0:
 				# blocked by a step or wall: hop up it
-				jump_vx = move * walk_speed * 1.2
+				jump_vx = move * speed * 1.2
 				velocity = Vector2(jump_vx, jump_velocity * 0.75)
 				jump_timer = 0.5
 				face(dir)
 				return
-			velocity.x = move * walk_speed
+			velocity.x = move * speed
 			face(dir)
 			_play(walk_animation if move != 0.0 else rest_animation)
 		&"windup":
@@ -112,9 +119,9 @@ func _jump(distance: float) -> void:
 
 # Distance to ground across a gap ahead (0 if none within max_gap at about our height).
 # Only lands on ground that also continues past where it aims (gap + 44).
-func _landing_distance(d: float) -> float:
+func _landing_distance(d: float, reach: float) -> float:
 	var step := 24.0
-	while step <= max_gap:
+	while step <= reach:
 		var here := global_position + Vector2(d * step, -40.0)
 		var past := global_position + Vector2(d * (step + 44.0), -40.0)
 		if _solid_ground(here, 100.0) and _solid_ground(past, 100.0):
