@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player.tscn" id="1_k1twm"]
 [ext_resource type="PackedScene" path="res://backdrop/backdrop.tscn" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://ui/wave_banner/wave_hud.tscn" id="3_wave_hud"]
+[ext_resource type="PackedScene" uid="uid://daot7e1gvatpf" path="res://enemies/mushroom.tscn" id="4_kyygw"]
+[ext_resource type="PackedScene" uid="uid://crt5jyu4nj5f6" path="res://enemies/flying_eye.tscn" id="5_nnqur"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gojnm"]
 size = Vector2(1000, 40)
@@ -45,5 +47,11 @@ position = Vector2(0, 0)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
+
+[node name="Mushroom" parent="." unique_id=1885214922 instance=ExtResource("4_kyygw")]
+position = Vector2(110, 54)
+
+[node name="FlyingEye" parent="." unique_id=587368882 instance=ExtResource("5_nnqur")]
+position = Vector2(-100, 0)
 
 [node name="WaveHUD" parent="." instance=ExtResource("3_wave_hud")]
