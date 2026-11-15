@@ -14,14 +14,13 @@ signal knocked_out(enemy: Enemy)
 @export var min_damage_per_hit := 5.0  ## weakest fling
 @export var max_damage_per_hit := 15.0  ## full-power fling
 @export var label_offset := Vector2(0, -34)  ## where the damage number sits
-@export var attack_knockback := Vector2(380, -250)  ## what an attack does to the player (x = sideways push)
+@export var attack_knockback := Vector2(380, -250)  ## base push on the player at 0 damage (x = sideways)
+@export var attack_damage := 8.0  ## added to the player's number per hit
 @export var art_faces_right := true  ## which way the sprite art looks when not flipped
 
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 4
-const FONT := preload("res://ui/wave_banner/font/wave_font.fnt")
 const FLASH_SHADER := preload("res://enemies/hit_flash.gdshader")
-const DAMAGE_COLORS := [Color.WHITE, Color("ffd23a"), Color("ff8a2a"), Color("ff3a2a")]
 
 var damage := 0.0
 var hitstun := 0.0
@@ -35,7 +34,7 @@ var steers := false  # AI scripts set this so the base class doesn't brake their
 
 var sprite: AnimatedSprite2D
 var hurtbox: Area2D
-var label: Label
+var label: DamageLabel
 var trail: CPUParticles2D
 var rest_animation: StringName
 var sprite_scale := Vector2.ONE
@@ -53,7 +52,7 @@ func _ready() -> void:
 	sprite.material = mat
 	sprite.animation_finished.connect(_on_animation_finished)
 	_make_hurtbox()
-	_make_label()
+	label = DamageLabel.create(self, label_offset)
 	_make_trail()
 
 
@@ -170,7 +169,7 @@ func _hit_player(player: Node2D) -> void:
 	var side := signf(player.global_position.x - global_position.x)
 	if side == 0.0:
 		side = 1.0
-	player.get_hit(Vector2(side * attack_knockback.x, attack_knockback.y))
+	player.get_hit(Vector2(side * attack_knockback.x, attack_knockback.y), attack_damage)
 	HitFx.spark(get_parent(), (player.global_position + global_position) / 2.0, 1.5, Color("ff5a4a"))
 	attacking = false
 
@@ -217,7 +216,7 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	HitFx.spark(get_parent(), (global_position + from) / 2.0, 1.2 + 1.5 * heavy)
 	_flash()
 	_squash(Vector2(1.4, 0.65))
-	_update_label(true)
+	label.set_damage(damage)
 	if sprite.sprite_frames.has_animation(&"take_hit"):
 		sprite.play(&"take_hit")
 
@@ -252,17 +251,6 @@ func _squash(amount: Vector2) -> void:
 	t.tween_property(sprite, "scale", sprite_scale, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-func _update_label(pop: bool) -> void:
-	label.text = str(roundi(damage))
-	var k := clampf(damage / 120.0, 0.0, 1.0) * (DAMAGE_COLORS.size() - 1)
-	var i := mini(int(k), DAMAGE_COLORS.size() - 2)
-	label.modulate = DAMAGE_COLORS[i].lerp(DAMAGE_COLORS[i + 1], k - i)
-	if pop:
-		label.scale = Vector2(1.9, 1.9)
-		var t := create_tween()
-		t.tween_property(label, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
 func _on_animation_finished() -> void:
 	if sprite.animation == &"take_hit" and hitstun <= 0.0:
 		sprite.play(rest_animation)
@@ -278,24 +266,6 @@ func _make_hurtbox() -> void:
 		copy.scale *= 1.35  # a bit bigger than the body so fast flings don't skip past
 		hurtbox.add_child(copy)
 	add_child(hurtbox)
-
-
-func _make_label() -> void:
-	label = Label.new()
-	label.name = "DamageLabel"
-	var settings := LabelSettings.new()
-	settings.font = FONT
-	settings.shadow_color = Color("1a1326")
-	settings.shadow_offset = Vector2(1, 1)
-	label.label_settings = settings
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.size = Vector2(48, 12)
-	label.position = label_offset - label.size / 2.0
-	label.pivot_offset = label.size / 2.0
-	label.z_index = 40
-	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(label)
-	_update_label(false)
 
 
 func _make_trail() -> void:

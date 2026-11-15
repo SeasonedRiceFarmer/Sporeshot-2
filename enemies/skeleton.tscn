@@ -242,6 +242,7 @@ size = Vector2(20, 50)
 
 [node name="Skeleton" type="CharacterBody2D" unique_id=418128385]
 script = ExtResource("enemy_script")
+attack_damage = 11.0
 walk_speed = 45.0
 windup = 0.55
 lunge_speed = 300.0

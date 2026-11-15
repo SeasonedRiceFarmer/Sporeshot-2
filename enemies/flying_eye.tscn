@@ -250,6 +250,7 @@ radius = 14.0
 
 [node name="FlyingEye" type="CharacterBody2D" unique_id=256902164]
 script = ExtResource("enemy_script")
+attack_damage = 9.0
 flies = true
 weight = 0.8
 label_offset = Vector2(0, -26)

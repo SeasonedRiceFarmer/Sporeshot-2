@@ -45,6 +45,9 @@ var jumps_left := MAX_JUMPS
 var surface_images := {}
 var hearts := MAX_HEARTS
 var hurt_timer := 0.0  # > 0 right after an enemy hit: invincible and flickering
+var damage := 0.0  # Smash-style number: enemy hits raise it, knockback grows with it, resets on losing a heart
+var damage_label: DamageLabel
+const DAMAGE_FOR_DOUBLE_KNOCKBACK = 80.0  # at this number, enemy hits push twice as far
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Sprite2D = $AimArrow
@@ -55,6 +58,7 @@ var hurt_timer := 0.0  # > 0 right after an enemy hit: invincible and flickering
 
 func _ready() -> void:
 	add_to_group("player")
+	damage_label = DamageLabel.create(self, Vector2(0, -10))
 	var dot := aim_line.get_child(0)
 	for i in DOT_COUNT - 1:
 		aim_line.add_child(dot.duplicate())
@@ -189,6 +193,8 @@ func launch(pull: Vector2) -> void:
 # Called by the map's kill zone when the player falls off.
 func lose_heart() -> void:
 	hearts = maxi(hearts - 1, 0)
+	damage = 0.0  # fresh start, like a new stock
+	damage_label.set_damage(damage, false)
 	hearts_changed.emit(hearts)
 	if hearts == 0:
 		pass  # TODO: out of hearts -> game over / restart. For now the player just keeps respawning.
@@ -196,11 +202,13 @@ func lose_heart() -> void:
 
 # Called by an Enemy whose attack connects: knocked back with no control until landing.
 # The player can still fling to recover, and is invincible for a moment.
-func get_hit(knockback: Vector2) -> void:
+func get_hit(knockback: Vector2, amount := 8.0) -> void:
 	if hurt_timer > 0.0:
 		return
 	hurt_timer = 1.0
-	velocity = knockback
+	damage += amount
+	damage_label.set_damage(damage)
+	velocity = knockback * (1.0 + damage / DAMAGE_FOR_DOUBLE_KNOCKBACK)
 	launching = true
 	slamming = false
 	launch_timer = 0.0
