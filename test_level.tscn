@@ -14,10 +14,10 @@
 [node name="Backdrop" parent="." unique_id=1758627554 instance=ExtResource("2_backdrop")]
 
 [node name="Map01SkyGrove" parent="." instance=ExtResource("4_map01")]
-position = Vector2(-576, -115)
+position = Vector2(-864, -115)
 
 [node name="Player" parent="." unique_id=2108683751 instance=ExtResource("1_k1twm")]
-position = Vector2(-156, 92)
+position = Vector2(-240, 108)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
