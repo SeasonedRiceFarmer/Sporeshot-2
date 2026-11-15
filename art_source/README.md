@@ -13,7 +13,8 @@ The folders here mirror the game folders that use the art:
 |---|---|---|
 | `backdrop/backdrop.pxo` | `backdrop/textures/*.png` | `backdrop/backdrop.tscn` |
 | `ui/wave_banner.pxo` | `ui/wave_banner/textures/*.png` | `ui/wave_banner/wave_hud.tscn` |
-| `maps/map01_toadstool_isle.pxo` | not exported yet | not in the game yet |
+| `maps/map01_sky_grove.pxo` | `maps/map01_sky_grove/textures/*.png` | `maps/map01_sky_grove/map01_sky_grove.tscn` |
+| `maps/arena_toadstool_isle.pxo` | not exported yet | spare one-screen arena, unused |
 
 ## Editing art
 
@@ -26,6 +27,9 @@ The folders here mirror the game folders that use the art:
    - **Wave banner:** layers sit in place on the assembled banner, so crop the
      export to just that piece. Layers marked "reference" or "Labels in Godot"
      are not exported; the text is drawn by Godot.
+   - **Maps:** every layer uses the full canvas, so export it uncropped.
+     Collision and bouncer positions live in the map scene, so if you move a
+     platform in the art, move its collision in Godot too.
 4. Godot re-imports the PNG on its own when you switch back to the editor.
 5. Commit both the `.pxo` and the PNG together.
 
