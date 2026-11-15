@@ -524,7 +524,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_c14ex")
 }],
-"loop": false,
+"loop": 0,
 "name": &"fling",
 "speed": 12.0
 }, {

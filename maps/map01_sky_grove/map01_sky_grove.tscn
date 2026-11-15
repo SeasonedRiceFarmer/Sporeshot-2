@@ -175,7 +175,7 @@ position = Vector2(50, 6)
 shape = SubResource("RectangleShape2D_h375o")
 one_way_collision = true
 
-[node name="Spawn" type="Marker2D" parent="." unique_id=56660873]
+[node name="Spawn" type="Marker2D" parent="." unique_id=56660873 groups=["spawn_point"]]
 position = Vector2(624, 223)
 
 [node name="KillZone" type="Area2D" parent="." unique_id=1484157887]

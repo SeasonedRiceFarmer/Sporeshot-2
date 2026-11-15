@@ -16,12 +16,15 @@ signal all_waves_cleared
 @export var spawn_warning := 0.5  ## seconds a ground spawn spot flashes before the enemy appears
 
 var current := -1
+var reached := 0  # highest wave number started (for the game over screen)
+var knocked_out_total := 0  # enemies knocked out this run (for the game over screen)
 var remaining := 0
 var spawning := false
 var hud: Control
 
 
 func _ready() -> void:
+	add_to_group("wave_manager")
 	hud = get_node_or_null(hud_path)
 	if hud:
 		hud.total_waves = waves.size()
@@ -33,6 +36,7 @@ func _ready() -> void:
 
 func start_wave(index: int) -> void:
 	current = index
+	reached = index + 1
 	var wave := waves[index]
 	remaining = wave.enemies.size()
 	if hud:
@@ -73,6 +77,7 @@ func _spawn(scene: PackedScene, target: Vector2) -> void:
 
 
 func _on_enemy_out(_enemy: Enemy) -> void:
+	knocked_out_total += 1
 	remaining = maxi(remaining - 1, 0)
 	if hud:
 		hud.enemies_left = remaining

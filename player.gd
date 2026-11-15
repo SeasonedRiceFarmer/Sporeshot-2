@@ -29,6 +29,7 @@ const DUST_INSET = 8.0
 const MAX_HEARTS = 3
 
 signal hearts_changed(hearts: int)
+signal out_of_hearts
 
 @export var launch_power := 5.0
 @export var max_launch_speed := 750.0
@@ -213,7 +214,15 @@ func lose_heart() -> void:
 	damage_label.set_damage(damage, false)
 	hearts_changed.emit(hearts)
 	if hearts == 0:
-		pass  # TODO: out of hearts -> game over / restart. For now the player just keeps respawning.
+		out_of_hearts.emit()  # the game over screen takes it from here
+
+
+# Back to full hearts and a fresh number (the game over screen's testing-only Continue).
+func refill_hearts() -> void:
+	hearts = MAX_HEARTS
+	damage = 0.0
+	damage_label.set_damage(damage, false)
+	hearts_changed.emit(hearts)
 
 
 # Called by an Enemy whose attack connects: knocked back with no control until landing.

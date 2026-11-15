@@ -5,6 +5,10 @@ var last_hearts := -1
 
 
 func _ready() -> void:
+	# Own copy of the material: scene resources are shared, so after a restart the new level
+	# would otherwise inherit the old level's half-faded red (it froze mid-fade at game over).
+	material = material.duplicate()
+	(material as ShaderMaterial).set_shader_parameter("strength", 0.0)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var player := get_tree().get_first_node_in_group("player")

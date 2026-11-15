@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/game_over/game_over.gd" id="1_script"]
+[ext_resource type="Shader" path="res://ui/game_over/desaturate.gdshader" id="2_shader"]
+[ext_resource type="FontFile" path="res://ui/font/pixel_font.fnt" id="3_font"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_drain"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/amount = 0.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("3_font")
+font_size = 42
+font_color = Color(1, 0.29, 0.23, 1)
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="LabelSettings" id="LabelSettings_text"]
+font = ExtResource("3_font")
+font_size = 21
+font_color = Color(1, 0.82, 0.23, 1)
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(3, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+content_margin_left = 24.0
+content_margin_top = 9.0
+content_margin_right = 24.0
+content_margin_bottom = 9.0
+bg_color = Color(0.26, 0.22, 0.42, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.82, 0.23, 1)
+
+[node name="GameOver" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+visible = false
+script = ExtResource("1_script")
+
+[node name="Drain" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_drain")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Center" type="CenterContainer" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Box"]
+layout_mode = 2
+text = "GAME OVER"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="Center/Box"]
+layout_mode = 2
+text = "Wave 1 reached"
+label_settings = SubResource("LabelSettings_text")
+horizontal_alignment = 1
+
+[node name="Restart" type="Button" parent="Center/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
+theme_override_styles/focus = SubResource("StyleBoxFlat_button")
+text = "Restart"
+
+[node name="Continue" type="Button" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -70.0
+offset_top = -50.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+flat = true
+
+[connection signal="pressed" from="Center/Box/Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="Continue" to="." method="_on_continue_pressed"]

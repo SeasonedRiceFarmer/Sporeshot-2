@@ -1,13 +1,54 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/hearts/heart_hud.gd" id="1_hearts"]
+[ext_resource type="SpriteFrames" path="res://player_frames.tres" id="2_frames"]
+[ext_resource type="Texture2D" path="res://ui/hearts/textures/heart_full.png" id="3_full"]
 
 [node name="HeartHUD" type="Control"]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 140.0
-offset_bottom = 48.0
+offset_right = 240.0
+offset_bottom = 80.0
 mouse_filter = 2
 script = ExtResource("1_hearts")
+
+[node name="Portrait" type="AnimatedSprite2D" parent="."]
+position = Vector2(30, 3)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="Hearts" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 16.0
+offset_right = 201.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Heart1" type="TextureRect" parent="Hearts"]
+custom_minimum_size = Vector2(39, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_full")
+expand_mode = 1
+
+[node name="Heart2" type="TextureRect" parent="Hearts"]
+custom_minimum_size = Vector2(39, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_full")
+expand_mode = 1
+
+[node name="Heart3" type="TextureRect" parent="Hearts"]
+custom_minimum_size = Vector2(39, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_full")
+expand_mode = 1

@@ -1,24 +1,34 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://nrn3602xhup5"]
 
-[ext_resource type="Script" path="res://backdrop/backdrop.gd" id="1_script"]
-[ext_resource type="Shader" path="res://backdrop/sky.gdshader" id="2_sky"]
-[ext_resource type="Texture2D" path="res://backdrop/textures/far_clouds.png" id="3_far_clouds"]
-[ext_resource type="Texture2D" path="res://backdrop/textures/mountains.png" id="4_mountains"]
-[ext_resource type="Texture2D" path="res://backdrop/textures/islands.png" id="5_islands"]
-[ext_resource type="Texture2D" path="res://backdrop/textures/cloud_sea.png" id="6_cloud_sea"]
+[ext_resource type="Script" uid="uid://cys35g0432ygw" path="res://backdrop/backdrop.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://tc7hjq0532wj" path="res://backdrop/sky.gdshader" id="2_sky"]
+[ext_resource type="Texture2D" uid="uid://bcq7ke6mdrall" path="res://backdrop/textures/far_clouds.png" id="3_far_clouds"]
+[ext_resource type="Texture2D" uid="uid://c503xlja5y5dr" path="res://backdrop/textures/mountains.png" id="4_mountains"]
+[ext_resource type="Texture2D" uid="uid://densnc3ya45kx" path="res://backdrop/textures/islands.png" id="5_islands"]
+[ext_resource type="Texture2D" uid="uid://hw7gv3isgtoc" path="res://backdrop/textures/cloud_sea.png" id="6_cloud_sea"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky")
+shader_parameter/pixel_size = 2.0
+shader_parameter/band_0 = Color(0.204, 0.4, 0.69, 1)
+shader_parameter/band_1 = Color(0.294, 0.522, 0.788, 1)
+shader_parameter/band_2 = Color(0.416, 0.647, 0.863, 1)
+shader_parameter/band_3 = Color(0.576, 0.769, 0.918, 1)
+shader_parameter/band_4 = Color(0.761, 0.878, 0.961, 1)
+shader_parameter/sun_position = Vector2(0.8, 0.18)
+shader_parameter/sun_radius = 7.0
+shader_parameter/sun_color = Color(1, 0.969, 0.863, 1)
+shader_parameter/halo_color = Color(1, 0.945, 0.769, 1)
 
-[node name="Backdrop" type="Node2D"]
+[node name="Backdrop" type="Node2D" unique_id=1882341049]
 z_index = -100
 texture_filter = 1
 script = ExtResource("1_script")
 
-[node name="SkyLayer" type="CanvasLayer" parent="."]
+[node name="SkyLayer" type="CanvasLayer" parent="." unique_id=831272622]
 layer = -1
 
-[node name="Sky" type="ColorRect" parent="SkyLayer"]
+[node name="Sky" type="ColorRect" parent="SkyLayer" unique_id=1398170458]
 material = SubResource("ShaderMaterial_sky")
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,49 +36,50 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+metadata/_edit_lock_ = true
 
-[node name="FarClouds" type="Parallax2D" parent="."]
+[node name="FarClouds" type="Parallax2D" parent="." unique_id=73700120]
 scroll_scale = Vector2(0.05, 0.02)
 repeat_size = Vector2(640, 0)
 autoscroll = Vector2(-4, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="FarClouds"]
+[node name="Sprite2D" type="Sprite2D" parent="FarClouds" unique_id=1077627574]
 position = Vector2(-320, 157)
 scale = Vector2(2, 2)
 texture = ExtResource("3_far_clouds")
 centered = false
 
-[node name="Mountains" type="Parallax2D" parent="."]
+[node name="Mountains" type="Parallax2D" parent="." unique_id=842200273]
 scroll_scale = Vector2(0.1, 0.05)
 repeat_size = Vector2(640, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Mountains"]
+[node name="Sprite2D" type="Sprite2D" parent="Mountains" unique_id=2137856539]
 position = Vector2(-320, 148)
 scale = Vector2(2, 2)
 texture = ExtResource("4_mountains")
 centered = false
 
-[node name="Islands" type="Parallax2D" parent="."]
+[node name="Islands" type="Parallax2D" parent="." unique_id=1877745486]
 scroll_scale = Vector2(0.25, 0.12)
 repeat_size = Vector2(640, 0)
 autoscroll = Vector2(-2, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Islands"]
+[node name="Sprite2D" type="Sprite2D" parent="Islands" unique_id=2110290030]
 position = Vector2(-320, 129)
 scale = Vector2(2, 2)
 texture = ExtResource("5_islands")
 centered = false
 
-[node name="CloudSea" type="Parallax2D" parent="."]
+[node name="CloudSea" type="Parallax2D" parent="." unique_id=1229054101]
 scroll_scale = Vector2(0.45, 0.3)
 repeat_size = Vector2(640, 0)
 autoscroll = Vector2(-10, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="CloudSea"]
+[node name="Sprite2D" type="Sprite2D" parent="CloudSea" unique_id=1551639216]
 position = Vector2(-320, 79)
 scale = Vector2(2, 2)
 texture = ExtResource("6_cloud_sea")
