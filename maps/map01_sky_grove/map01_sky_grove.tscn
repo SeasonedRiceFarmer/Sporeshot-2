@@ -187,3 +187,35 @@ shape = SubResource("RectangleShape2D_mie04")
 
 [node name="BlastZone" type="Node2D" parent="."]
 script = ExtResource("12_blast")
+
+[node name="LandingSpots" type="Node2D" parent="."]
+
+[node name="Spot1" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(120, 256)
+
+[node name="Spot2" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(380, 240)
+
+[node name="Spot3" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(640, 236)
+
+[node name="Spot4" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(760, 220)
+
+[node name="Spot5" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(820, 236)
+
+[node name="Spot6" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(1384, 260)
+
+[node name="Spot7" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(1540, 236)
+
+[node name="Spot8" type="Marker2D" parent="LandingSpots" groups=["landing_spot"]]
+position = Vector2(1630, 216)
+
+[node name="EntryLeft" type="Marker2D" parent="." groups=["entry_point"]]
+position = Vector2(-100, -40)
+
+[node name="EntryRight" type="Marker2D" parent="." groups=["entry_point"]]
+position = Vector2(1828, -40)

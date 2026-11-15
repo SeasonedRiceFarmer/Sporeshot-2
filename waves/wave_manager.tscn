@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://waves/wave_manager.gd" id="1_2ewgq"]
+[ext_resource type="Script" path="res://waves/wave.gd" id="2_d0drh"]
+[ext_resource type="PackedScene" path="res://enemies/mushroom.tscn" id="3_b1o8j"]
+[ext_resource type="PackedScene" path="res://enemies/goblin.tscn" id="4_hj8xs"]
+[ext_resource type="PackedScene" path="res://enemies/skeleton.tscn" id="5_bsev2"]
+[ext_resource type="PackedScene" path="res://enemies/flying_eye.tscn" id="6_tpo7x"]
+[ext_resource type="PackedScene" path="res://enemies/minotaur.tscn" id="7_0rmi1"]
+
+[sub_resource type="Resource" id="Resource_pdgic"]
+script = ExtResource("2_d0drh")
+enemies = Array[PackedScene]([ExtResource("3_b1o8j"), ExtResource("3_b1o8j")])
+
+[sub_resource type="Resource" id="Resource_eo7pi"]
+script = ExtResource("2_d0drh")
+enemies = Array[PackedScene]([ExtResource("3_b1o8j"), ExtResource("4_hj8xs"), ExtResource("4_hj8xs")])
+
+[sub_resource type="Resource" id="Resource_nlckd"]
+script = ExtResource("2_d0drh")
+enemies = Array[PackedScene]([ExtResource("4_hj8xs"), ExtResource("5_bsev2"), ExtResource("6_tpo7x"), ExtResource("6_tpo7x")])
+
+[sub_resource type="Resource" id="Resource_8iy20"]
+script = ExtResource("2_d0drh")
+enemies = Array[PackedScene]([ExtResource("5_bsev2"), ExtResource("5_bsev2"), ExtResource("6_tpo7x"), ExtResource("3_b1o8j"), ExtResource("4_hj8xs")])
+
+[sub_resource type="Resource" id="Resource_050mj"]
+script = ExtResource("2_d0drh")
+enemies = Array[PackedScene]([ExtResource("7_0rmi1"), ExtResource("5_bsev2"), ExtResource("4_hj8xs"), ExtResource("6_tpo7x"), ExtResource("6_tpo7x"), ExtResource("3_b1o8j")])
+
+[node name="WaveManager" type="Node" unique_id=2000655256]
+script = ExtResource("1_2ewgq")
+waves = Array[ExtResource("2_d0drh")]([SubResource("Resource_pdgic"), SubResource("Resource_eo7pi"), SubResource("Resource_nlckd"), SubResource("Resource_8iy20"), SubResource("Resource_050mj")])
+hud_path = NodePath("../HUD/WaveHUD")

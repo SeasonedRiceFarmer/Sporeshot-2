@@ -44,6 +44,7 @@ var can_launch := true
 var jumps_left := MAX_JUMPS
 var surface_images := {}
 var hearts := MAX_HEARTS
+var hurt_timer := 0.0  # > 0 right after an enemy hit: invincible and flickering
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var arrow: Sprite2D = $AimArrow
@@ -64,6 +65,8 @@ func _physics_process(delta: float) -> void:
 	show()
 	if position.y>300:
 		hide()
+	hurt_timer = maxf(hurt_timer - delta, 0.0)
+	sprite.modulate.a = 0.35 if hurt_timer > 0.0 and int(hurt_timer * 16.0) % 2 == 0 else 1.0
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
 		if not launching:
@@ -189,6 +192,26 @@ func lose_heart() -> void:
 	hearts_changed.emit(hearts)
 	if hearts == 0:
 		pass  # TODO: out of hearts -> game over / restart. For now the player just keeps respawning.
+
+
+# Called by an Enemy whose attack connects: knocked back with no control until landing.
+# The player can still fling to recover, and is invincible for a moment.
+func get_hit(knockback: Vector2) -> void:
+	if hurt_timer > 0.0:
+		return
+	hurt_timer = 1.0
+	velocity = knockback
+	launching = true
+	slamming = false
+	launch_timer = 0.0
+	dragging = false
+	anchor.visible = false
+	hide_aim()
+	can_launch = true
+	sprite.flip_h = knockback.x < 0.0
+	sprite.play("hit")
+	HitFx.hit_stop(get_tree(), 0.08)
+	HitFx.shake(get_viewport(), 4.0)
 
 
 # Called by an Enemy when this player's fling hits it: bounce back off it and get the fling back.

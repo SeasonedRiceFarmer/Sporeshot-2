@@ -17,6 +17,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if body is CharacterBody2D:
 		if body.velocity.y < 0.0:
 			return
+		if body is Enemy and body.hitstun <= 0.0:  # enemies only bounce when knocked by the player
+			return
 		body.velocity.y = -bounce_speed
 		if "jumps_left" in body:
 			body.jumps_left = maxi(body.jumps_left, 1)
@@ -27,7 +29,7 @@ func _on_body_entered(body: Node2D) -> void:
 	elif body is RigidBody2D:
 		body.linear_velocity.y = -bounce_speed
 	else:
-		return
+		return	
 	_boing()
 
 

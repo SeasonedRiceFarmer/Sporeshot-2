@@ -14,6 +14,8 @@ signal knocked_out(enemy: Enemy)
 @export var min_damage_per_hit := 5.0  ## weakest fling
 @export var max_damage_per_hit := 15.0  ## full-power fling
 @export var label_offset := Vector2(0, -34)  ## where the damage number sits
+@export var attack_knockback := Vector2(380, -250)  ## what an attack does to the player (x = sideways push)
+@export var art_faces_right := true  ## which way the sprite art looks when not flipped
 
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 4
@@ -26,6 +28,10 @@ var hitstun := 0.0
 var hit_cooldown := 0.0
 var spin := 0.0
 var is_out := false
+var entering := 0.0  # > 0 while flying in from the map edge
+var entry_tween: Tween
+var attacking := false  # set by AI during a lunge/dive; touching the player then hits them
+var steers := false  # AI scripts set this so the base class doesn't brake their movement
 
 var sprite: AnimatedSprite2D
 var hurtbox: Area2D
@@ -62,9 +68,23 @@ func _physics_process(delta: float) -> void:
 		return
 	hit_cooldown -= delta
 	for body in hurtbox.get_overlapping_bodies():
-		_try_hit(body)
+		if body.get("launching") and body.get("hurt_timer") < 0.6:
+			_try_hit(body)  # the player's fling always wins
+		elif attacking and body.has_method("get_hit") and body.get("hurt_timer") <= 0.0:
+			_hit_player(body)
 
-	if hitstun > 0.0:
+	if entering > 0.0:
+		entering -= delta
+		if not flies:  # ballistic arc onto the map; ends on landing
+			velocity += get_gravity() * delta
+			move_and_slide()
+			if is_on_floor():  # land with a thud instead of sliding off the edge
+				entering = 0.0
+				velocity.x = 0.0
+				_squash(Vector2(1.3, 0.75))
+		if entering <= 0.0:
+			trail.emitting = false
+	elif hitstun > 0.0:
 		hitstun -= delta
 		_tumble(delta)
 		if hitstun <= 0.0:
@@ -72,10 +92,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		_behavior(delta)
 		if flies:
-			velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
+			if not steers:
+				velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 		else:
 			velocity += get_gravity() * delta
-			if is_on_floor():
+			if is_on_floor() and not steers:
 				velocity.x = move_toward(velocity.x, 0.0, 900.0 * delta)
 		move_and_slide()
 
@@ -116,8 +137,71 @@ func _try_hit(body: Node2D) -> void:
 	body.on_fling_hit(self, power)
 
 
+## Pop into existence at pos (ground enemies), then drop onto the ground below.
+func appear_at(pos: Vector2) -> void:
+	global_position = pos
+	entering = 1.0  # no AI until it has landed
+	trail.emitting = false
+	sprite.scale = Vector2.ZERO
+	var t := create_tween()
+	t.tween_property(sprite, "scale", sprite_scale, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	HitFx.spark(get_parent(), pos, 2.0, Color("b8f0ff"))
+
+
+## Fly in from start (off the map edge) to target. Ground enemies are launched in an arc
+## and land near target; flyers glide in and hover there. Used by the wave manager.
+func enter_from(start: Vector2, target: Vector2, duration := 1.2) -> void:
+	global_position = start
+	face(signf(target.x - start.x))
+	trail.emitting = true
+	if flies:
+		velocity = Vector2.ZERO
+		entering = duration
+		entry_tween = create_tween()
+		entry_tween.tween_property(self, "global_position", target, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		# get_gravity() is zero until the first physics frame, so use the project setting here.
+		var g := Vector2.DOWN * float(ProjectSettings.get_setting("physics/2d/default_gravity"))
+		velocity = (target - start) / duration - 0.5 * g * duration
+		entering = duration + 1.0  # extra time in case it lands a bit late
+
+
+func _hit_player(player: Node2D) -> void:
+	var side := signf(player.global_position.x - global_position.x)
+	if side == 0.0:
+		side = 1.0
+	player.get_hit(Vector2(side * attack_knockback.x, attack_knockback.y))
+	HitFx.spark(get_parent(), (player.global_position + global_position) / 2.0, 1.5, Color("ff5a4a"))
+	attacking = false
+
+
+## Point the sprite left (-1) or right (+1).
+func face(dir: float) -> void:
+	if dir != 0.0:
+		sprite.flip_h = (dir < 0.0) == art_faces_right
+
+
+## Brief red flash + crouch: the "I'm about to attack" warning.
+func telegraph(duration: float) -> void:
+	_squash(Vector2(1.2, 0.8))
+	var t := create_tween()
+	t.tween_property(sprite, "modulate", Color(1.8, 0.45, 0.45), duration * 0.5)
+	t.tween_property(sprite, "modulate", Color.WHITE, duration * 0.5)
+
+
+## Is there ground just ahead in this direction? Walkers use it to avoid walking off edges.
+func ground_ahead(dir: float, reach := 18.0) -> bool:
+	var from := global_position + Vector2(dir * reach, 0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, 80), 1)
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
 ## Knock this enemy back. power is 0..1 (how hard the fling was).
 func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
+	attacking = false
+	entering = 0.0
+	if entry_tween:
+		entry_tween.kill()
 	hit_cooldown = 0.3
 	damage += lerpf(min_damage_per_hit, max_damage_per_hit, power)
 	var dir := hit_velocity.normalized() if hit_velocity.length() > 10.0 else (global_position - from).normalized()

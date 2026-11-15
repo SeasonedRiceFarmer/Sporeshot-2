@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bjxbkciovwx53"]
 
-[ext_resource type="Script" uid="uid://babkebllx0iav" path="res://enemies/enemy.gd" id="1_31ljo"]
+[ext_resource type="Script" path="res://enemies/walker.gd" id="1_31ljo"]
 [ext_resource type="Texture2D" uid="uid://ct86taegqdvoe" path="res://Minotaur/Minotaur - Sprite Sheet.png" id="2_ws0bt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cketp"]
@@ -474,6 +474,16 @@ size = Vector2(26, 38)
 
 [node name="Minotaur" type="CharacterBody2D" unique_id=222075846]
 script = ExtResource("1_31ljo")
+walk_speed = 40.0
+attack_range = 80.0
+windup = 0.75
+lunge_speed = 440.0
+lunge_time = 0.55
+attack_cooldown = 1.8
+attack_knockback = Vector2(620, -330)
+weight = 1.8
+label_offset = Vector2(-2, -38)
+walk_animation = &"walk"
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=405962569]
 texture_filter = 1
