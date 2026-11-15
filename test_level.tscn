@@ -18,6 +18,12 @@ position = Vector2(-156, 92)
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
 
+[node name="Mushroom" parent="." unique_id=1885214922 instance=ExtResource("4_kyygw")]
+position = Vector2(110, 54)
+
+[node name="FlyingEye" parent="." unique_id=587368882 instance=ExtResource("5_nnqur")]
+position = Vector2(-100, 0)
+
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
 
