@@ -12,7 +12,7 @@ size = Vector2(160, 20)
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
-[node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
+[node name="Backdrop" parent="." unique_id=1758627554 instance=ExtResource("2_backdrop")]
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=1971775483]
 position = Vector2(0, 100)
@@ -46,4 +46,5 @@ position = Vector2(0, 0)
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
 
-[node name="WaveHUD" parent="." instance=ExtResource("3_wave_hud")]
+[node name="WaveHUD" parent="." unique_id=482438653 instance=ExtResource("3_wave_hud")]
+ui_scale = 2
