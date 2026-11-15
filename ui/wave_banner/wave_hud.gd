@@ -1,21 +1,27 @@
 @tool
-extends CanvasLayer
-## Wave counter banner for the top of the screen: "Wave 1 / 5" over "x 6".
-## The art is drawn 1:1 and scaled up by ui_scale.
-## Both banner pieces are NinePatchRects, so they widen to fit longer text
-## (e.g. "Wave 10 / 12"). Everything is placed on whole art pixels.
+extends Control
+## Wave counter banner: "Wave 1 / 5" over "x 6".
+##
+## Place it like any other UI node, inside a CanvasLayer: pick a preset from
+## the Anchor menu in the 2D toolbar (Top Right, Center Top, ...) or drag it.
+## Ui Scale sets the size.
+##
+## This node is kept exactly the size of the banner on screen. When the banner
+## widens or narrows to fit its text, it stays put on the side its Grow
+## Direction points away from (the anchor presets set that for you), so a
+## top-right banner stays against the right edge and a centred one stays centred.
+##
+## The art is drawn 1:1 and scaled up inside the
+## Art child; the children are positioned by this script, so don't move them.
 ##
 ## From game code:
 ##   $WaveHUD.current_wave = 2
 ##   $WaveHUD.enemies_left -= 1
 
+## Size: each art pixel becomes this many screen pixels.
 @export_range(1, 8) var ui_scale := 3:
 	set(value):
 		ui_scale = value
-		_refresh()
-@export var top_margin := 6:  ## screen pixels above the banner
-	set(value):
-		top_margin = value
 		_refresh()
 @export var current_wave := 1:
 	set(value):
@@ -74,12 +80,31 @@ func _refresh() -> void:
 	_place_row(_swords, _wave_label, TOP_ICON_GAP, top_w, TOP_CENTER_Y)
 	_place_row(_skull, _enemy_label, TAB_ICON_GAP, tab_w, TAB_CENTER_Y)
 
-	# Centred at the top of the screen, scaled up from its top-left corner.
+	# The art scales up from this node's top-left corner; this node takes the
+	# scaled size so anchors, dragging and containers all see the real banner.
+	_art.position = Vector2.ZERO
+	_art.size = Vector2(top_w, ART_HEIGHT)
 	_art.scale = Vector2.ONE * ui_scale
-	_art.offset_left = -floorf(top_w * ui_scale / 2.0)
-	_art.offset_right = _art.offset_left + top_w
-	_art.offset_top = top_margin
-	_art.offset_bottom = top_margin + ART_HEIGHT
+	var screen_size := Vector2(top_w, ART_HEIGHT) * ui_scale
+	custom_minimum_size = screen_size
+	if not get_parent() is Container:  # a Container places and sizes us itself
+		_resize_in_place(screen_size)
+
+
+## Resizes this node, keeping fixed the side(s) Grow Direction points away from.
+func _resize_in_place(new_size: Vector2) -> void:
+	var pos := position
+	var shrink := size - new_size
+	for axis in 2:
+		var grow: int = grow_horizontal if axis == 0 else grow_vertical
+		if grow == GROW_DIRECTION_BEGIN:
+			pos[axis] += shrink[axis]          # right/bottom edge stays put
+		elif grow == GROW_DIRECTION_BOTH:
+			pos[axis] += shrink[axis] / 2.0    # centre stays put
+	# Size first: moving while smaller than custom_minimum_size would make
+	# Godot grow the node itself as well, shifting it twice.
+	size = new_size
+	position = pos.floor()
 
 
 func _row_width(icon: TextureRect, label: Label, gap: int) -> int:
