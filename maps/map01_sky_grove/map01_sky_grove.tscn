@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://maps/moving_platform.gd" id="9_mc8ta"]
 [ext_resource type="Texture2D" path="res://maps/map01_sky_grove/textures/moving_log.png" id="10_lhiuy"]
 [ext_resource type="Script" path="res://maps/kill_zone.gd" id="11_ukqy8"]
+[ext_resource type="Script" path="res://maps/blast_zone.gd" id="12_blast"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_234rb"]
 size = Vector2(162, 8)
@@ -183,3 +184,6 @@ script = ExtResource("11_ukqy8")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="KillZone" unique_id=1656612567]
 position = Vector2(864, 554)
 shape = SubResource("RectangleShape2D_mie04")
+
+[node name="BlastZone" type="Node2D" parent="."]
+script = ExtResource("12_blast")
