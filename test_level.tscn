@@ -1,43 +1,43 @@
 [gd_scene format=3 uid="uid://bae0y6d41wjue"]
 
-[ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player.tscn" id="1_k1twm"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gojnm"]
 size = Vector2(1000, 40)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1c2mv"]
 size = Vector2(160, 20)
 
-[node name="TestLevel" type="Node2D"]
+[node name="TestLevel" type="Node2D" unique_id=132718466]
 
-[node name="Ground" type="StaticBody2D" parent="."]
+[node name="Ground" type="StaticBody2D" parent="." unique_id=1971775483]
 position = Vector2(0, 100)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
-shape = SubResource("RectangleShape2D_ground")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=1466860704]
+shape = SubResource("RectangleShape2D_gojnm")
 
-[node name="ColorRect" type="ColorRect" parent="Ground"]
+[node name="ColorRect" type="ColorRect" parent="Ground" unique_id=785077139]
 offset_left = -500.0
 offset_top = -20.0
 offset_right = 500.0
 offset_bottom = 20.0
 color = Color(0.29, 0.45, 0.25, 1)
 
-[node name="Platform" type="StaticBody2D" parent="."]
+[node name="Platform" type="StaticBody2D" parent="." unique_id=209298600]
 position = Vector2(180, 10)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
-shape = SubResource("RectangleShape2D_platform")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platform" unique_id=1441931504]
+shape = SubResource("RectangleShape2D_1c2mv")
 
-[node name="ColorRect" type="ColorRect" parent="Platform"]
+[node name="ColorRect" type="ColorRect" parent="Platform" unique_id=1639965976]
 offset_left = -80.0
 offset_top = -10.0
 offset_right = 80.0
 offset_bottom = 10.0
 color = Color(0.45, 0.33, 0.22, 1)
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." unique_id=2108683751 instance=ExtResource("1_k1twm")]
 position = Vector2(0, 0)
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1502873114]
 zoom = Vector2(2, 2)
