@@ -21,6 +21,8 @@ func _on_body_entered(body: Node2D) -> void:
 			body.jumps_left = maxi(body.jumps_left, 1)
 		if "can_launch" in body:
 			body.can_launch = true
+		if "launching" in body:
+			body.launching = false
 	elif body is RigidBody2D:
 		body.linear_velocity.y = -bounce_speed
 	else:
