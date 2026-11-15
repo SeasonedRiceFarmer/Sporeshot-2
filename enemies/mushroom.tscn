@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://b4wyip66lgw1w" path="res://Monsters_Creatures_Fantasy/Mushroom/Idle.png" id="4_u8vge"]
 [ext_resource type="Texture2D" uid="uid://bslm7au3swn2d" path="res://Monsters_Creatures_Fantasy/Mushroom/Run.png" id="5_tpkax"]
 [ext_resource type="Texture2D" uid="uid://c7o7ebxccrixf" path="res://Monsters_Creatures_Fantasy/Mushroom/Take Hit.png" id="6_7agju"]
+[ext_resource type="Script" path="res://enemies/enemy.gd" id="enemy_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xqn8k"]
 atlas = ExtResource("1_nynm3")
@@ -317,6 +318,8 @@ animations = [{
 size = Vector2(20, 36)
 
 [node name="Mushroom" type="CharacterBody2D" unique_id=161614256]
+script = ExtResource("enemy_script")
+
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=311495810]
 texture_filter = 1

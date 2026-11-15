@@ -136,6 +136,17 @@ func launch(pull: Vector2) -> void:
 	sprite.play("fling")
 
 
+# Called by an Enemy when this player's fling hits it: bounce back off it and get the fling back.
+func on_fling_hit(enemy: Node2D, power: float) -> void:
+	var away := signf(global_position.x - enemy.global_position.x)
+	if away == 0.0:
+		away = -signf(velocity.x)
+	velocity = Vector2(away * lerpf(180.0, 300.0, power), lerpf(-260.0, -380.0, power))
+	launching = false
+	can_launch = true
+	jumps_left = maxi(jumps_left, 1)
+
+
 func show_aim(pull: Vector2) -> void:
 	if pull.length() <= MIN_DRAG:
 		hide_aim()
