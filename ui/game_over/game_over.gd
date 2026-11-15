@@ -13,7 +13,8 @@ func _ready() -> void:
 
 func _show() -> void:
 	var waves := get_tree().get_first_node_in_group("wave_manager")
-	summary.text = "Wave %d reached\n%d enemies knocked out" % [maxi(waves.reached, 1), waves.knocked_out_total]
+	if waves:
+		summary.text = "Wave %d reached\n%d enemies knocked out" % [maxi(waves.reached, 1), waves.knocked_out_total]
 	show()
 	get_tree().paused = true
 	create_tween().tween_method(func(v): drain.set_shader_parameter("amount", v), 0.0, 1.0, 0.6)
