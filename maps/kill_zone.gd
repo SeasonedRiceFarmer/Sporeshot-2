@@ -10,6 +10,8 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.scene_file_path == "res://player.tscn":
+		if body.has_method("lose_heart"):
+			body.lose_heart()
 		body.set_deferred("global_position", get_node(spawn_path).global_position)
 		body.velocity = Vector2.ZERO
 	elif body.has_method("knock_out"):
