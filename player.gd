@@ -3,7 +3,10 @@ extends CharacterBody2D
 
 const SPEED = 300.0
 const JUMP_VELOCITY = -400.0
+const GROUND_ACCEL = 2400.0
 const GROUND_FRICTION = 2400.0
+const AIR_ACCEL = 700.0
+const AIR_DRAG = 120.0
 const AIR_FRICTION = 400.0
 const MIN_DRAG = 20.0
 const CENTER = Vector2(0, 16)
@@ -19,11 +22,12 @@ const DOUBLE_JUMP_EFFECT = preload("res://double_jump_effect.tscn")
 
 @export var launch_power := 5.0
 @export var max_launch_speed := 750.0
-@export var launch_time := 0.4
+@export var min_launch_time := 0.15
 
 var drag_start := Vector2.ZERO
 var dragging := false
 var launch_timer := 0.0
+var launching := false
 var can_launch := true
 var jumps_left := MAX_JUMPS
 
@@ -46,7 +50,7 @@ func _physics_process(delta: float) -> void:
 		hide()
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
-		if launch_timer <= 0:
+		if not launching:
 			can_launch = true
 	elif jumps_left == MAX_JUMPS:
 		jumps_left = MAX_JUMPS - 1
@@ -71,10 +75,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	if launch_timer > 0:
+	if launching:
 		launch_timer -= delta
 		velocity.x = move_toward(velocity.x, 0, friction() * delta)
 		move_and_slide()
+		if launch_timer <= 0 and is_on_floor():
+			launching = false
 		return
 
 	if Input.is_action_just_pressed("jump") and jumps_left > 0:
@@ -84,10 +90,12 @@ func _physics_process(delta: float) -> void:
 		jumps_left -= 1
 
 	var direction := Input.get_axis("left", "right")
-	if direction:
-		velocity.x = direction * SPEED
+	var accel: float
+	if is_on_floor():
+		accel = GROUND_ACCEL if direction else GROUND_FRICTION
 	else:
-		velocity.x = move_toward(velocity.x, 0, friction() * delta)
+		accel = AIR_ACCEL if direction else AIR_DRAG
+	velocity.x = move_toward(velocity.x, direction * SPEED, accel * delta)
 
 	move_and_slide()
 
@@ -113,10 +121,11 @@ func launch_velocity(pull: Vector2) -> Vector2:
 
 func launch(pull: Vector2) -> void:
 	velocity = launch_velocity(pull)
-	launch_timer = launch_time
+	launch_timer = min_launch_time
+	launching = true
 	can_launch = false
 	sprite.flip_h = velocity.x > 0
-	sprite.play("attack")
+	sprite.play("fling")
 
 
 func show_aim(pull: Vector2) -> void:
