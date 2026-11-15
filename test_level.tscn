@@ -23,16 +23,16 @@ position = Vector2(-240, 108)
 zoom = Vector2(2, 2)
 
 [node name="Mushroom" parent="." unique_id=1885214922 instance=ExtResource("4_kyygw")]
-position = Vector2(110, 54)
+position = Vector2(110, 115)
 
 [node name="FlyingEye" parent="." unique_id=587368882 instance=ExtResource("5_nnqur")]
 position = Vector2(-100, 0)
 
 [node name="Goblin" parent="." unique_id=1810344447 instance=ExtResource("6_douf0")]
-position = Vector2(40, 99)
+position = Vector2(40, 115)
 
 [node name="Skeleton" parent="." unique_id=142739376 instance=ExtResource("7_ppewu")]
-position = Vector2(375, 59)
+position = Vector2(560, 47)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
