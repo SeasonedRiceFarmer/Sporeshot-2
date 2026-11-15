@@ -15,6 +15,7 @@ The folders here mirror the game folders that use the art:
 | `ui/wave_banner.pxo` | `ui/wave_banner/textures/*.png` | `ui/wave_banner/wave_hud.tscn` |
 | `maps/map01_sky_grove.pxo` | `maps/map01_sky_grove/textures/*.png` | `maps/map01_sky_grove/map01_sky_grove.tscn` |
 | `ui/hearts.pxo` | `ui/hearts/textures/*.png` | `ui/hearts/heart_hud.tscn` |
+| `ui/cursor.pxo` | `ui/cursor/textures/*.png` | `ui/cursor/game_cursor.tscn` |
 
 ## Editing art
 
