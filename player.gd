@@ -41,10 +41,15 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	show()
+	if position.y>300:
+		hide()
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
 		if launch_timer <= 0:
 			can_launch = true
+	elif jumps_left == MAX_JUMPS:
+		jumps_left = MAX_JUMPS - 1
 
 	if Input.is_action_just_pressed("launch") and can_launch:
 		dragging = true
