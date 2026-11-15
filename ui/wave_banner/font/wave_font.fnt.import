@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://vtu4d65cro4e"
+path="res://.godot/imported/wave_font.fnt-ef9281362398a4d913bdc7366c4f47c3.fontdata"
+
+[deps]
+
+source_file="res://ui/wave_banner/font/wave_font.fnt"
+dest_files=["res://.godot/imported/wave_font.fnt-ef9281362398a4d913bdc7366c4f47c3.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2
