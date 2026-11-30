@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/hearts/heart_hud.gd" id="1_hearts"]
-[ext_resource type="SpriteFrames" path="res://player_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="2_frames"]
 [ext_resource type="Texture2D" path="res://ui/hearts/textures/heart_full.png" id="3_full"]
 
 [node name="HeartHUD" type="Control"]

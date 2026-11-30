@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bae0y6d41wjue"]
 
-[ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player.tscn" id="1_k1twm"]
+[ext_resource type="PackedScene" uid="uid://bbs8fw3i4kgtn" path="res://player/player.tscn" id="1_k1twm"]
 [ext_resource type="PackedScene" path="res://backdrop/backdrop.tscn" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://ui/wave_banner/wave_hud.tscn" id="3_wave_hud"]
 [ext_resource type="PackedScene" path="res://maps/map01_sky_grove/map01_sky_grove.tscn" id="4_map01"]

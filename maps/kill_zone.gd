@@ -9,7 +9,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body.scene_file_path == "res://player.tscn":
+	if body.scene_file_path == "res://player/player.tscn":
 		if body.has_method("lose_heart"):
 			body.lose_heart()
 		if body.get("hearts") == 0:
