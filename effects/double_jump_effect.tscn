@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dvwh612hdxut5"]
 
-[ext_resource type="Texture2D" uid="uid://bgtlf4iiguuw3" path="res://CC0_Effects/10_weaponhit_spritesheet.png" id="1_qlsfe"]
+[ext_resource type="Texture2D" uid="uid://bgtlf4iiguuw3" path="res://assets/vendor/CC0_Effects/10_weaponhit_spritesheet.png" id="1_qlsfe"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p57h1"]
 atlas = ExtResource("1_qlsfe")

@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://crt5jyu4nj5f6"]
 
-[ext_resource type="Texture2D" uid="uid://cemssjbukbwsa" path="res://Monsters_Creatures_Fantasy/Flying eye/Attack.png" id="1_a27nq"]
-[ext_resource type="Texture2D" uid="uid://bh6ps4635itip" path="res://Monsters_Creatures_Fantasy/Flying eye/Attack3.png" id="2_tvs5l"]
-[ext_resource type="Texture2D" uid="uid://bb4t4n7his7wl" path="res://Monsters_Creatures_Fantasy/Flying eye/Death.png" id="3_kmsgr"]
-[ext_resource type="Texture2D" uid="uid://c5fuwaisl61h3" path="res://Monsters_Creatures_Fantasy/Flying eye/Flight.png" id="4_10aha"]
-[ext_resource type="Texture2D" uid="uid://miaklm7xhr46" path="res://Monsters_Creatures_Fantasy/Flying eye/Take Hit.png" id="5_f06ff"]
+[ext_resource type="Texture2D" uid="uid://cemssjbukbwsa" path="res://assets/vendor/Monsters_Creatures_Fantasy/Flying eye/Attack.png" id="1_a27nq"]
+[ext_resource type="Texture2D" uid="uid://bh6ps4635itip" path="res://assets/vendor/Monsters_Creatures_Fantasy/Flying eye/Attack3.png" id="2_tvs5l"]
+[ext_resource type="Texture2D" uid="uid://bb4t4n7his7wl" path="res://assets/vendor/Monsters_Creatures_Fantasy/Flying eye/Death.png" id="3_kmsgr"]
+[ext_resource type="Texture2D" uid="uid://c5fuwaisl61h3" path="res://assets/vendor/Monsters_Creatures_Fantasy/Flying eye/Flight.png" id="4_10aha"]
+[ext_resource type="Texture2D" uid="uid://miaklm7xhr46" path="res://assets/vendor/Monsters_Creatures_Fantasy/Flying eye/Take Hit.png" id="5_f06ff"]
 [ext_resource type="Script" path="res://enemies/flyer.gd" id="enemy_script"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w62p6"]

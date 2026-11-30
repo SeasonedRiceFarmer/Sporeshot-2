@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bjxbkciovwx53"]
 
 [ext_resource type="Script" path="res://enemies/walker.gd" id="1_31ljo"]
-[ext_resource type="Texture2D" uid="uid://ct86taegqdvoe" path="res://Minotaur/Minotaur - Sprite Sheet.png" id="2_ws0bt"]
+[ext_resource type="Texture2D" uid="uid://ct86taegqdvoe" path="res://assets/vendor/Minotaur/Minotaur - Sprite Sheet.png" id="2_ws0bt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cketp"]
 atlas = ExtResource("2_ws0bt")

@@ -1,12 +1,12 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://r3dp2h5ygsqw"]
 
-[ext_resource type="Texture2D" uid="uid://dmivmbyph5i7k" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Idle.png" id="1_nrgtl"]
-[ext_resource type="Texture2D" uid="uid://djo7i8f8g0xfl" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Run.png" id="2_oeex6"]
-[ext_resource type="Texture2D" uid="uid://dmhuigy0wsjxq" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Attack.png" id="3_s2jko"]
-[ext_resource type="Texture2D" uid="uid://csllxqqnc6o1j" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-AttackWithStun.png" id="4_vgzap"]
-[ext_resource type="Texture2D" uid="uid://c3hk8fjn42x8m" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Hit.png" id="5_1yy8u"]
-[ext_resource type="Texture2D" uid="uid://dxrw0pp0g7lqw" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Stun.png" id="6_ne0u8"]
-[ext_resource type="Texture2D" uid="uid://bduipwqo0oiuf" path="res://Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Die.png" id="7_izf1r"]
+[ext_resource type="Texture2D" uid="uid://dmivmbyph5i7k" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Idle.png" id="1_nrgtl"]
+[ext_resource type="Texture2D" uid="uid://djo7i8f8g0xfl" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Run.png" id="2_oeex6"]
+[ext_resource type="Texture2D" uid="uid://dmhuigy0wsjxq" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Attack.png" id="3_s2jko"]
+[ext_resource type="Texture2D" uid="uid://csllxqqnc6o1j" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-AttackWithStun.png" id="4_vgzap"]
+[ext_resource type="Texture2D" uid="uid://c3hk8fjn42x8m" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Hit.png" id="5_1yy8u"]
+[ext_resource type="Texture2D" uid="uid://dxrw0pp0g7lqw" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Stun.png" id="6_ne0u8"]
+[ext_resource type="Texture2D" uid="uid://bduipwqo0oiuf" path="res://assets/vendor/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Die.png" id="7_izf1r"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8dc7q"]
 atlas = ExtResource("3_s2jko")
