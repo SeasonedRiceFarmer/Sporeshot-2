@@ -26,6 +26,7 @@ func _show() -> void:
 	restart.disabled = true
 	show()
 	get_tree().paused = true
+	Sfx.play(&"game_over")
 
 	mushroom.visible = false
 	mushroom.play(&"hit")
@@ -44,6 +45,7 @@ func _show() -> void:
 	t.tween_property(title, "modulate:a", 1.0, 0.05)
 	t.parallel().tween_property(title, "scale", Vector2.ONE, 0.18).from(Vector2(2.5, 2.5)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	t.tween_callback(_shake.bind(10.0))
+	t.tween_callback(Sfx.play.bind(&"ko", 0.8))
 	t.tween_interval(0.3)
 	t.tween_property(summary, "modulate:a", 1.0, 0.2)
 	t.tween_method(func(n): _set_summary(wave, int(n)), 0.0, float(kos), clampf(kos * 0.04, 0.2, 1.0))
@@ -62,12 +64,14 @@ func _land() -> void:
 	_squash(Vector2(4.8, 3.1))
 	_dust(mushroom.global_position, 2.5)
 	_shake(4.0)
+	Sfx.play(&"thud")
 
 
 func _thud() -> void:
 	_squash(Vector2(4.4, 3.6))
 	_dust(mushroom.global_position + Vector2(-68, 0), 3.0)
 	_shake(6.0)
+	Sfx.play(&"thud", 0.75)
 
 
 func _squash(to: Vector2) -> void:

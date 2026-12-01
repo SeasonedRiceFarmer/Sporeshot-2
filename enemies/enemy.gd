@@ -81,6 +81,7 @@ func _physics_process(delta: float) -> void:
 				entering = 0.0
 				velocity.x = 0.0
 				_squash(Vector2(1.3, 0.75))
+				Sfx.play(&"bonk", 0.7 / weight)
 		if entering <= 0.0:
 			trail.emitting = false
 	elif hitstun > 0.0:
@@ -112,6 +113,7 @@ func _tumble(delta: float) -> void:
 		var n := hit.get_normal()
 		if velocity.length() > 250.0:
 			velocity = velocity.bounce(n) * 0.55  # bounce off walls and floors when hit hard
+			Sfx.play(&"bonk", 1.0, clampf((velocity.length() - 400.0) / 60.0, -6.0, 3.0))
 			_squash(Vector2(0.75, 1.25) if absf(n.x) > 0.5 else Vector2(1.25, 0.75))
 		else:
 			velocity = velocity.slide(n)
@@ -145,6 +147,7 @@ func appear_at(pos: Vector2) -> void:
 	var t := create_tween()
 	t.tween_property(sprite, "scale", sprite_scale, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	HitFx.spark(get_parent(), pos, 2.0, Color("b8f0ff"))
+	Sfx.play(&"spawn")
 
 
 ## Fly in from start (off the map edge) to target. Ground enemies are launched in an arc
@@ -183,6 +186,7 @@ func face(dir: float) -> void:
 ## Brief red flash + crouch: the "I'm about to attack" warning.
 func telegraph(duration: float) -> void:
 	_squash(Vector2(1.2, 0.8))
+	Sfx.play(&"warn", 0.9 / sqrt(weight))
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", Color(1.8, 0.45, 0.45), duration * 0.5)
 	t.tween_property(sprite, "modulate", Color.WHITE, duration * 0.5)
@@ -214,6 +218,9 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	HitFx.hit_stop(get_tree(), 0.04 + 0.1 * heavy)
 	HitFx.shake(get_viewport(), 1.0 + 5.0 * heavy)
 	HitFx.spark(get_parent(), (global_position + from) / 2.0, 1.2 + 1.5 * heavy)
+	Sfx.play(&"hit", lerpf(0.95, 0.75, heavy))  # pitched down: less click, more thump
+	if heavy > 0.25:
+		Sfx.play(&"hit_heavy", lerpf(1.0, 0.8, heavy), lerpf(-8.0, 0.0, heavy))
 	_flash()
 	_squash(Vector2(1.4, 0.65))
 	label.set_damage(damage)
@@ -235,6 +242,8 @@ func knock_out() -> void:
 		pos = pos.clamp(c - half, c + half)
 	HitFx.spark(get_parent(), pos, 3.5, Color("ff6a3a"))
 	HitFx.shake(get_viewport(), 7.0)
+	Sfx.play(&"ko")
+	Sfx.play(&"ko", 0.6, -9.0, 0.14)  # deeper echo right after, like it hit something far away
 	queue_free()
 
 

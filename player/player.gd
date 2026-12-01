@@ -109,6 +109,7 @@ func _physics_process(delta: float) -> void:
 				launching = false
 				if global_position.y - slam_start_y > SLAM_HEIGHT:
 					spawn_effect(SLAM_EFFECT)
+					Sfx.play(&"slam", lerpf(1.1, 0.8, clampf((global_position.y - slam_start_y) / 220.0, 0.0, 1.0)))
 					slam_shockwave(global_position.y - slam_start_y)
 		elif launch_timer >= min_launch_time and (is_on_floor() or is_on_wall()):
 			launching = false
@@ -120,6 +121,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and jumps_left > 0:
 		if not is_on_floor():
 			spawn_effect(DOUBLE_JUMP_EFFECT)
+			Sfx.play(&"fling", 1.3, -8.0)  # soft puff of air
 		velocity.y = JUMP_VELOCITY
 		jumps_left -= 1
 
@@ -183,6 +185,8 @@ func launch_velocity(pull: Vector2) -> Vector2:
 
 func launch(pull: Vector2) -> void:
 	velocity = launch_velocity(pull)
+	var strength := velocity.length() / max_launch_speed
+	Sfx.play(&"fling", lerpf(1.25, 0.85, strength), lerpf(-8.0, 0.0, strength))
 	launch_timer = 0.0
 	launching = true
 	can_launch = false
@@ -210,6 +214,7 @@ func slam_shockwave(fall: float) -> void:
 # Called by the map's kill zone when the player falls off.
 func lose_heart() -> void:
 	hearts = maxi(hearts - 1, 0)
+	Sfx.play(&"lose_heart")
 	damage = 0.0  # fresh start, like a new stock
 	damage_label.set_damage(damage, false)
 	hearts_changed.emit(hearts)
@@ -224,7 +229,9 @@ func respawn(pos: Vector2) -> void:
 	sprite.scale = Vector2.ZERO
 	var t := create_tween()
 	t.tween_interval(0.3)
-	t.tween_callback(func(): HitFx.spark(get_parent(), global_position, 2.0, Color("b8f0ff")))
+	t.tween_callback(func():
+		HitFx.spark(get_parent(), global_position, 2.0, Color("b8f0ff"))
+		Sfx.play(&"spawn", 1.2))
 	t.tween_property(sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
@@ -256,6 +263,7 @@ func get_hit(knockback: Vector2, amount := 8.0) -> void:
 	sprite.play("hit")
 	HitFx.hit_stop(get_tree(), 0.08)
 	HitFx.shake(get_viewport(), 4.0)
+	Sfx.play(&"ouch", lerpf(1.1, 0.85, clampf(damage / 120.0, 0.0, 1.0)))
 
 
 # Called by an Enemy when this player's fling hits it: bounce back off it and get the fling back.

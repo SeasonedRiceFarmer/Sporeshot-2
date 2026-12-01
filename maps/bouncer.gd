@@ -34,6 +34,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _boing() -> void:
+	Sfx.play(&"boing")
 	if squished_texture:
 		sprite.texture = squished_texture
 	var t := create_tween()

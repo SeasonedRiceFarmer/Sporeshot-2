@@ -43,6 +43,7 @@ func start_wave(index: int) -> void:
 		hud.current_wave = index + 1
 		hud.enemies_left = remaining
 		_pop_banner(1.35)
+	Sfx.play(&"thud", 0.8)  # the banner landing
 	wave_started.emit(index + 1)
 
 	var spots := get_tree().get_nodes_in_group("landing_spot")
@@ -90,6 +91,7 @@ func _check_cleared() -> void:
 	var cleared := current
 	current = -1  # so this wave can't clear twice
 	wave_cleared.emit(cleared + 1)
+	Sfx.play(&"wave_clear", 1.0, 0.0, 0.25)  # after the last KO's boom
 	if hud:
 		_pop_banner(1.2)
 	if cleared + 1 >= waves.size():

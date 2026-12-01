@@ -25,3 +25,8 @@ You can use either:
 | [Free Pixel Effects Pack](https://opengameart.org/content/free-pixel-effects-pack) | CodeManu | Double jump effect |
 | [CC0 Arrows](https://opengameart.org/content/cc0-arrows) | knekko | Aim arrow |
 | [Shape Particles](https://opengameart.org/content/shape-particles) | iyol | Aim dots and walking dust |
+| [Thwack Sounds](https://opengameart.org/content/thwack-sounds) | Jordan Irwin (AntumDeluge) | Enemy hit sounds |
+| [37 hits/punches](https://opengameart.org/content/37-hitspunches) | Independent.nu | Heavy hit sounds |
+| [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | artisticdude | Fling and double jump whoosh |
+| [8-Bit Sound Effect Pack](https://opengameart.org/content/8-bit-sound-effect-pack) | OwlishMedia | Bouncers, enemy warning and spawn, player hurt |
+| [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) | Juhani Junkala (SubspaceAudio) | Knockout explosions, slam, wave and game over sounds |
