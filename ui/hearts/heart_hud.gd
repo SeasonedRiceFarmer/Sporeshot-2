@@ -29,6 +29,6 @@ func _pop(node: CanvasItem, rest_scale: Vector2) -> void:  # white flash + bounc
 		node.pivot_offset = node.size / 2.0
 	node.modulate = Color(4, 4, 4)
 	node.scale = rest_scale * 1.4
-	var t := create_tween().set_parallel()
+	var t := create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)  # finish even when game over pauses
 	t.tween_property(node, "modulate", Color.WHITE, 0.25)
 	t.tween_property(node, "scale", rest_scale, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
