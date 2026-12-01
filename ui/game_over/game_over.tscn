@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://ui/game_over/game_over.gd" id="1_script"]
 [ext_resource type="Shader" path="res://ui/game_over/desaturate.gdshader" id="2_shader"]
 [ext_resource type="FontFile" path="res://ui/font/pixel_font.fnt" id="3_font"]
+[ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="4_frames"]
+[ext_resource type="StyleBox" path="res://ui/kit/button.tres" id="k_button"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_hover.tres" id="k_button_hover"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_pressed.tres" id="k_button_pressed"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_drain"]
 resource_local_to_scene = true
@@ -22,18 +26,6 @@ font_size = 21
 font_color = Color(1, 0.82, 0.23, 1)
 shadow_color = Color(0.004, 0.086, 0.051, 1)
 shadow_offset = Vector2(3, 3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-content_margin_left = 24.0
-content_margin_top = 9.0
-content_margin_right = 24.0
-content_margin_bottom = 9.0
-bg_color = Color(0.26, 0.22, 0.42, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.82, 0.23, 1)
 
 [node name="GameOver" type="CanvasLayer"]
 process_mode = 3
@@ -62,6 +54,18 @@ mouse_filter = 2
 layout_mode = 2
 theme_override_constants/separation = 24
 
+[node name="Fallen" type="Control" parent="Center/Box"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Mushroom" type="AnimatedSprite2D" parent="Center/Box/Fallen"]
+texture_filter = 1
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("4_frames")
+animation = &"die"
+offset = Vector2(0, -36)
+
 [node name="Title" type="Label" parent="Center/Box"]
 layout_mode = 2
 text = "GAME OVER"
@@ -83,10 +87,10 @@ theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 21
-theme_override_styles/normal = SubResource("StyleBoxFlat_button")
-theme_override_styles/hover = SubResource("StyleBoxFlat_button")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
-theme_override_styles/focus = SubResource("StyleBoxFlat_button")
+theme_override_styles/normal = ExtResource("k_button")
+theme_override_styles/hover = ExtResource("k_button_hover")
+theme_override_styles/pressed = ExtResource("k_button_pressed")
+theme_override_styles/focus = ExtResource("k_button_hover")
 text = "Restart"
 
 [node name="Continue" type="Button" parent="."]

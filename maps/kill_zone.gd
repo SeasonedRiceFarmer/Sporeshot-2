@@ -14,8 +14,7 @@ func _on_body_entered(body: Node2D) -> void:
 			body.lose_heart()
 		if body.get("hearts") == 0:
 			return  # last heart: let them fall; the game over screen takes over
-		body.set_deferred("global_position", get_node(spawn_path).global_position)
-		body.velocity = Vector2.ZERO
+		body.respawn(get_node(spawn_path).global_position)
 	elif body.has_method("knock_out"):
 		body.knock_out()
 	else:

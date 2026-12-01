@@ -217,6 +217,17 @@ func lose_heart() -> void:
 		out_of_hearts.emit()  # the game over screen takes it from here
 
 
+func respawn(pos: Vector2) -> void:
+	set_deferred("global_position", pos)
+	velocity = Vector2.ZERO
+	hurt_timer = 1.2
+	sprite.scale = Vector2.ZERO
+	var t := create_tween()
+	t.tween_interval(0.3)
+	t.tween_callback(func(): HitFx.spark(get_parent(), global_position, 2.0, Color("b8f0ff")))
+	t.tween_property(sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 # Back to full hearts and a fresh number (the game over screen's testing-only Continue).
 func refill_hearts() -> void:
 	hearts = MAX_HEARTS
