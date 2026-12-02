@@ -27,6 +27,7 @@ func _show() -> void:
 	show()
 	get_tree().paused = true
 	Sfx.play(&"game_over")
+	Music.stop(1.2)
 
 	mushroom.visible = false
 	mushroom.play(&"hit")
@@ -121,3 +122,4 @@ func _on_continue_pressed() -> void:  # testing only: full hearts, back at the s
 	var player := get_tree().get_first_node_in_group("player")
 	player.respawn(get_tree().get_first_node_in_group("spawn_point").global_position)
 	player.refill_hearts()
+	Music.play(&"fight")

@@ -25,6 +25,7 @@ var hud: Control
 
 func _ready() -> void:
 	add_to_group("wave_manager")
+	Music.play(&"fight")  # starts before the first wave so it's not silent while waiting
 	hud = get_node_or_null(hud_path)
 	if hud:
 		hud.total_waves = waves.size()
@@ -44,6 +45,7 @@ func start_wave(index: int) -> void:
 		hud.enemies_left = remaining
 		_pop_banner(1.35)
 	Sfx.play(&"thud", 0.8)  # the banner landing
+	Music.play(&"final" if index == waves.size() - 1 and waves.size() > 1 else &"fight")
 	wave_started.emit(index + 1)
 
 	var spots := get_tree().get_nodes_in_group("landing_spot")
@@ -96,6 +98,7 @@ func _check_cleared() -> void:
 		_pop_banner(1.2)
 	if cleared + 1 >= waves.size():
 		all_waves_cleared.emit()
+		Music.play(&"victory")
 		# TODO: victory screen. For now the game just sits on the cleared final wave.
 		return
 	await get_tree().create_timer(between_waves_delay).timeout

@@ -221,6 +221,8 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	Sfx.play(&"hit", lerpf(0.95, 0.75, heavy))  # pitched down: less click, more thump
 	if heavy > 0.25:
 		Sfx.play(&"hit_heavy", lerpf(1.0, 0.8, heavy), lerpf(-8.0, 0.0, heavy))
+	if heavy > 0.6:
+		Music.duck(4.0 * heavy)
 	_flash()
 	_squash(Vector2(1.4, 0.65))
 	label.set_damage(damage)
@@ -243,6 +245,7 @@ func knock_out() -> void:
 	HitFx.spark(get_parent(), pos, 3.5, Color("ff6a3a"))
 	HitFx.shake(get_viewport(), 7.0)
 	Sfx.play(&"ko")
+	Music.duck(8.0, 0.25, 0.8)
 	Sfx.play(&"ko", 0.6, -9.0, 0.14)  # deeper echo right after, like it hit something far away
 	queue_free()
 
