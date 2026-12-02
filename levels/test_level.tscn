@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://camera/game_camera.tscn" id="11_camera"]
 [ext_resource type="PackedScene" path="res://ui/cursor/game_cursor.tscn" id="12_cursor"]
 [ext_resource type="PackedScene" path="res://ui/game_over/game_over.tscn" id="13_game_over"]
+[ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="14_pause"]
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
@@ -38,3 +39,5 @@ ui_scale = 2
 [node name="GameCursor" parent="." instance=ExtResource("12_cursor")]
 
 [node name="GameOver" parent="." instance=ExtResource("13_game_over")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("14_pause")]

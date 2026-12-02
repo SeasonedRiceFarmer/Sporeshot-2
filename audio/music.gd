@@ -17,6 +17,7 @@ const FADE := 0.8  ## seconds for crossfades
 var _a: AudioStreamPlayer  # two players so tracks can crossfade
 var _b: AudioStreamPlayer
 var current := &""
+var user_db := 0.0  # the player's music volume (pause menu), on top of VOLUME_DB
 var _duck_tween: Tween
 
 
@@ -56,15 +57,26 @@ func stop(fade := FADE) -> void:
 			t.tween_callback(p.stop)
 
 
-## Dip the music for a moment (amount in dB) so a big sound effect stands out.
-func duck(amount := 6.0, hold := 0.15, release := 0.5) -> void:
+## Set the player's music volume, 0..1 (0 mutes). Used by the Volume settings.
+func set_user_volume(level: float) -> void:
+	user_db = Volume.to_db(level)
 	var i := AudioServer.get_bus_index(BUS)
 	if _duck_tween:
 		_duck_tween.kill()
-	AudioServer.set_bus_volume_db(i, VOLUME_DB - amount)
+	AudioServer.set_bus_volume_db(i, VOLUME_DB + user_db)
+	AudioServer.set_bus_mute(i, level <= 0.0)
+
+
+## Dip the music for a moment (amount in dB) so a big sound effect stands out.
+func duck(amount := 6.0, hold := 0.15, release := 0.5) -> void:
+	var i := AudioServer.get_bus_index(BUS)
+	var base := VOLUME_DB + user_db
+	if _duck_tween:
+		_duck_tween.kill()
+	AudioServer.set_bus_volume_db(i, base - amount)
 	_duck_tween = create_tween()
 	_duck_tween.tween_interval(hold)
-	_duck_tween.tween_method(func(v): AudioServer.set_bus_volume_db(i, v), VOLUME_DB - amount, VOLUME_DB, release)
+	_duck_tween.tween_method(func(v): AudioServer.set_bus_volume_db(i, v), base - amount, base, release)
 
 
 func _make_player() -> AudioStreamPlayer:
