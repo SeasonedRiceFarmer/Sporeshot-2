@@ -7,6 +7,8 @@
 [ext_resource type="StyleBox" path="res://ui/kit/button_pressed.tres" id="k_button_pressed"]
 [ext_resource type="StyleBox" path="res://ui/kit/slider_track.tres" id="k_track"]
 [ext_resource type="StyleBox" path="res://ui/kit/slider_fill.tres" id="k_fill"]
+[ext_resource type="Texture2D" path="res://ui/kit/textures/pause_button.png" id="k_pause"]
+[ext_resource type="Texture2D" path="res://ui/kit/textures/pause_button_hover.png" id="k_pause_hover"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("3_font")
@@ -24,10 +26,20 @@ shadow_offset = Vector2(3, 3)
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 15
-visible = false
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Menu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="Menu"]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -35,7 +47,8 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.03, 0.02, 0.08, 0.6)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="Menu"]
+layout_mode = 1
 texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,22 +57,22 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Box" type="VBoxContainer" parent="Center"]
+[node name="Box" type="VBoxContainer" parent="Menu/Center"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Center/Box"]
+[node name="Title" type="Label" parent="Menu/Center/Box"]
 layout_mode = 2
 text = "PAUSED"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="Gap" type="Control" parent="Center/Box"]
+[node name="Gap" type="Control" parent="Menu/Center/Box"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Resume" type="Button" parent="Center/Box"]
+[node name="Resume" type="Button" parent="Menu/Center/Box"]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -75,7 +88,7 @@ theme_override_styles/pressed = ExtResource("k_button_pressed")
 theme_override_styles/focus = ExtResource("k_button_hover")
 text = "Resume"
 
-[node name="Restart" type="Button" parent="Center/Box"]
+[node name="Restart" type="Button" parent="Menu/Center/Box"]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -91,20 +104,20 @@ theme_override_styles/pressed = ExtResource("k_button_pressed")
 theme_override_styles/focus = ExtResource("k_button_hover")
 text = "Restart"
 
-[node name="Volume" type="GridContainer" parent="Center/Box"]
+[node name="Volume" type="GridContainer" parent="Menu/Center/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 18
 theme_override_constants/v_separation = 10
 columns = 3
 
-[node name="MusicLabel" type="Label" parent="Center/Box/Volume"]
+[node name="MusicLabel" type="Label" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Music"
 label_settings = SubResource("LabelSettings_text")
 
-[node name="MusicSlider" type="HSlider" parent="Center/Box/Volume"]
+[node name="MusicSlider" type="HSlider" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -115,20 +128,20 @@ theme_override_styles/slider = ExtResource("k_track")
 theme_override_styles/grabber_area = ExtResource("k_fill")
 theme_override_styles/grabber_area_highlight = ExtResource("k_fill")
 
-[node name="MusicValue" type="Label" parent="Center/Box/Volume"]
+[node name="MusicValue" type="Label" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 text = "10"
 label_settings = SubResource("LabelSettings_text")
 horizontal_alignment = 2
 
-[node name="SfxLabel" type="Label" parent="Center/Box/Volume"]
+[node name="SfxLabel" type="Label" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
 text = "Sound"
 label_settings = SubResource("LabelSettings_text")
 
-[node name="SfxSlider" type="HSlider" parent="Center/Box/Volume"]
+[node name="SfxSlider" type="HSlider" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 4
@@ -139,14 +152,14 @@ theme_override_styles/slider = ExtResource("k_track")
 theme_override_styles/grabber_area = ExtResource("k_fill")
 theme_override_styles/grabber_area_highlight = ExtResource("k_fill")
 
-[node name="SfxValue" type="Label" parent="Center/Box/Volume"]
+[node name="SfxValue" type="Label" parent="Menu/Center/Box/Volume"]
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 text = "10"
 label_settings = SubResource("LabelSettings_text")
 horizontal_alignment = 2
 
-[node name="Quit" type="Button" parent="Center/Box"]
+[node name="Quit" type="Button" parent="Menu/Center/Box"]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -161,3 +174,80 @@ theme_override_styles/hover = ExtResource("k_button_hover")
 theme_override_styles/pressed = ExtResource("k_button_pressed")
 theme_override_styles/focus = ExtResource("k_button_hover")
 text = "Quit"
+
+[node name="Confirm" type="VBoxContainer" parent="Menu/Center"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Menu/Center/Confirm"]
+layout_mode = 2
+text = "RESTART RUN"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Menu/Center/Confirm"]
+layout_mode = 2
+text = "Your progress this run will be lost."
+label_settings = SubResource("LabelSettings_text")
+horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Menu/Center/Confirm"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Menu/Center/Confirm"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 18
+
+[node name="Yes" type="Button" parent="Menu/Center/Confirm/Buttons"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("k_button")
+theme_override_styles/hover = ExtResource("k_button_hover")
+theme_override_styles/pressed = ExtResource("k_button_pressed")
+theme_override_styles/focus = ExtResource("k_button_hover")
+text = "Restart"
+
+[node name="No" type="Button" parent="Menu/Center/Confirm/Buttons"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("k_button")
+theme_override_styles/hover = ExtResource("k_button_hover")
+theme_override_styles/pressed = ExtResource("k_button_pressed")
+theme_override_styles/focus = ExtResource("k_button_hover")
+text = "Cancel"
+
+[node name="PauseButton" type="TextureButton" parent="."]
+texture_filter = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -66.0
+offset_top = 12.0
+offset_right = -48.0
+offset_bottom = 30.0
+scale = Vector2(3, 3)
+grow_horizontal = 0
+tooltip_text = "Pause (Esc)"
+focus_mode = 0
+action_mode = 0
+texture_normal = ExtResource("k_pause")
+texture_pressed = ExtResource("k_pause")
+texture_hover = ExtResource("k_pause_hover")

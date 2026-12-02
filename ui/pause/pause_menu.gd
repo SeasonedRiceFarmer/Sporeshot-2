@@ -1,22 +1,29 @@
 extends CanvasLayer
-# Pause menu: Esc or P pauses (and so does the window losing focus). Resume, Restart,
-# music and sound volume sliders, and Quit (hidden in web builds, where it can't close
-# the tab). Layout lives in pause_menu.tscn; volumes are saved through the Volume autoload.
+# Pause menu: Esc or P pauses, so does the pause button in the top right corner, and so
+# does the window losing focus. Resume, Restart (asks to confirm first), music and sound
+# volume sliders, and Quit (hidden in web builds, where it can't close the tab).
+# Layout lives in pause_menu.tscn; volumes are saved through the Volume autoload.
 
-@onready var box: Control = $Center/Box
-@onready var resume: Button = $Center/Box/Resume
-@onready var restart: Button = $Center/Box/Restart
-@onready var quit: Button = $Center/Box/Quit
-@onready var music_slider: HSlider = $Center/Box/Volume/MusicSlider
-@onready var music_value: Label = $Center/Box/Volume/MusicValue
-@onready var sfx_slider: HSlider = $Center/Box/Volume/SfxSlider
-@onready var sfx_value: Label = $Center/Box/Volume/SfxValue
+@onready var menu: Control = $Menu
+@onready var box: Control = $Menu/Center/Box
+@onready var resume: Button = $Menu/Center/Box/Resume
+@onready var restart: Button = $Menu/Center/Box/Restart
+@onready var quit: Button = $Menu/Center/Box/Quit
+@onready var music_slider: HSlider = $Menu/Center/Box/Volume/MusicSlider
+@onready var music_value: Label = $Menu/Center/Box/Volume/MusicValue
+@onready var sfx_slider: HSlider = $Menu/Center/Box/Volume/SfxSlider
+@onready var sfx_value: Label = $Menu/Center/Box/Volume/SfxValue
+@onready var confirm: Control = $Menu/Center/Confirm
+@onready var confirm_yes: Button = $Menu/Center/Confirm/Buttons/Yes
+@onready var confirm_no: Button = $Menu/Center/Confirm/Buttons/No
+@onready var pause_button: TextureButton = $PauseButton
 
 var is_open := false
 
 
 func _ready() -> void:
-	hide()
+	menu.hide()
+	confirm.hide()
 	quit.visible = not OS.has_feature("web")
 	var grabber := _scaled(preload("res://ui/kit/textures/slider_grabber.png"))
 	for s: HSlider in [music_slider, sfx_slider]:
@@ -25,17 +32,28 @@ func _ready() -> void:
 	music_slider.value = Volume.music
 	sfx_slider.value = Volume.sfx
 	_update_labels()
+	# Fires on mouse *down* (action_mode in the scene), so the game pauses before the
+	# player's physics frame can read the same click as the start of a fling.
+	pause_button.pressed.connect(open)
 	resume.pressed.connect(close)
-	restart.pressed.connect(_on_restart)
+	restart.pressed.connect(_ask_restart)
+	confirm_yes.pressed.connect(_on_restart)
+	confirm_no.pressed.connect(_cancel_restart)
 	quit.pressed.connect(_on_quit)
 	music_slider.value_changed.connect(func(v): Volume.set_music(v); _update_labels())
 	sfx_slider.value_changed.connect(func(v): Volume.set_sfx(v); _update_labels())
 	sfx_slider.drag_ended.connect(func(_changed): Sfx.play(&"hit_heavy"))  # hear the new level
 
 
+func _process(_delta: float) -> void:
+	pause_button.visible = not get_tree().paused  # hidden in the menu and on the game over screen
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
-		if is_open:
+		if confirm.visible:
+			_cancel_restart()  # Esc backs out of the question rather than closing everything
+		elif is_open:
 			close()
 		else:
 			open()
@@ -52,12 +70,11 @@ func open() -> void:
 		return
 	is_open = true
 	get_tree().paused = true
-	show()
+	box.show()
+	confirm.hide()
+	menu.show()
 	resume.grab_focus()
-	box.pivot_offset = box.size / 2.0
-	box.scale = Vector2(0.85, 0.85)
-	create_tween().set_ignore_time_scale(true).tween_property(box, "scale", Vector2.ONE, 0.25) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_pop(box)
 
 
 func close() -> void:
@@ -65,8 +82,21 @@ func close() -> void:
 		return
 	is_open = false
 	Volume.save()
-	hide()
+	menu.hide()
 	get_tree().paused = false
+
+
+func _ask_restart() -> void:
+	box.hide()
+	confirm.show()
+	confirm_no.grab_focus()  # the safe choice is the default
+	_pop(confirm)
+
+
+func _cancel_restart() -> void:
+	confirm.hide()
+	box.show()
+	restart.grab_focus()
 
 
 func _on_restart() -> void:
@@ -78,6 +108,13 @@ func _on_restart() -> void:
 func _on_quit() -> void:
 	Volume.save()
 	get_tree().quit()
+
+
+func _pop(c: Control) -> void:
+	c.pivot_offset = c.size / 2.0
+	c.scale = Vector2(0.85, 0.85)
+	create_tween().set_ignore_time_scale(true).tween_property(c, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _update_labels() -> void:
