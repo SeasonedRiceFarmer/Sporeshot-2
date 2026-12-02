@@ -16,16 +16,21 @@ static func hit_stop(tree: SceneTree, duration: float) -> void:
 		Engine.time_scale = 1.0
 
 
-static func shake(viewport: Viewport, strength: float) -> void:
+## dir: push the camera that way first (the hit's direction); zero shakes randomly.
+static func shake(viewport: Viewport, strength: float, dir := Vector2.ZERO) -> void:
 	var camera := viewport.get_camera_2d()
 	if camera == null or strength < 0.5:
 		return
 	var rest: Vector2 = camera.get_meta("shake_rest", camera.offset)
 	camera.set_meta("shake_rest", rest)
+	var d := dir.normalized()
 	var t := camera.create_tween().set_ignore_time_scale(true)
 	for i in 6:
 		var k := strength * (1.0 - i / 6.0)
-		t.tween_property(camera, "offset", rest + Vector2(randf_range(-k, k), randf_range(-k, k)).round(), 0.035)
+		var jitter := Vector2(randf_range(-k, k), randf_range(-k, k))
+		if d != Vector2.ZERO:  # swing back and forth along the hit, with a little sideways wobble
+			jitter = d * k * (1.0 if i % 2 == 0 else -0.7) + d.orthogonal() * randf_range(-k, k) * 0.3
+		t.tween_property(camera, "offset", rest + jitter.round(), 0.035)
 	t.tween_property(camera, "offset", rest, 0.035)
 
 

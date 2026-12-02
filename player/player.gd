@@ -27,6 +27,8 @@ const DUST_MIN_SPEED = 40.0
 const DUST_DEPTH = 4.0
 const DUST_INSET = 8.0
 const MAX_HEARTS = 3
+const CLOUD_FADE = Vector2(300, 380)  # falling below the map, the player fades out between these heights
+const FLASH_SHADER = preload("res://enemies/hit_flash.gdshader")
 const JUMP_CUT = 0.45  # letting go of jump early keeps this much of the rise
 const JUMP_BUFFER = 0.12  # a jump pressed this long before it's possible still happens
 const COYOTE_TIME = 0.1  # grace period after walking off a ledge where a jump still counts as from the ground
@@ -69,6 +71,8 @@ const DAMAGE_FOR_DOUBLE_KNOCKBACK = 60.0  # at this number, enemy hits push twic
 
 func _ready() -> void:
 	add_to_group("player")
+	sprite.material = ShaderMaterial.new()
+	sprite.material.shader = FLASH_SHADER
 	damage_label = DamageLabel.create(self, Vector2(0, -10))
 	var dot := aim_line.get_child(0)
 	for i in DOT_COUNT - 1:
@@ -77,9 +81,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	show()
-	if position.y>300:
-		hide()
+	modulate.a = clampf(inverse_lerp(CLOUD_FADE.y, CLOUD_FADE.x, position.y), 0.0, 1.0)
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
 	sprite.modulate.a = 0.35 if hurt_timer > 0.0 and int(hurt_timer * 16.0) % 2 == 0 else 1.0
 	jump_buffer = JUMP_BUFFER if Input.is_action_just_pressed("jump") else jump_buffer - delta
@@ -275,7 +277,7 @@ func slam_shockwave(fall: float) -> void:
 		if absf(d.x) < SLAM_RADIUS and d.y > -70.0 and d.y < 40.0:
 			var side := signf(d.x) if d.x != 0.0 else 1.0
 			enemy.take_hit(Vector2(side * 0.6, -1.0) * 700.0, power, feet)
-	HitFx.shake(get_viewport(), 3.0 + 5.0 * power)
+	HitFx.shake(get_viewport(), 3.0 + 5.0 * power, Vector2.DOWN)
 
 
 # Called by the map's kill zone when the player falls off.
@@ -331,7 +333,10 @@ func get_hit(knockback: Vector2, amount := 8.0) -> void:
 	sprite.flip_h = knockback.x < 0.0
 	sprite.play("hit")
 	HitFx.hit_stop(get_tree(), 0.08)
-	HitFx.shake(get_viewport(), 4.0)
+	HitFx.shake(get_viewport(), 4.0, knockback)
+	var mat := sprite.material as ShaderMaterial
+	mat.set_shader_parameter("flash", 1.0)
+	create_tween().tween_method(func(v): mat.set_shader_parameter("flash", v), 1.0, 0.0, 0.2)
 	Sfx.play(&"ouch", lerpf(1.1, 0.85, clampf(damage / 120.0, 0.0, 1.0)))
 
 

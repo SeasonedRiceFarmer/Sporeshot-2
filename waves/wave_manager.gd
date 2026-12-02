@@ -79,9 +79,13 @@ func _spawn(scene: PackedScene, target: Vector2) -> void:
 	enemy.enter_from(start, target, 1.3)
 
 
-func _on_enemy_out(_enemy: Enemy) -> void:
+func _on_enemy_out(enemy: Enemy) -> void:
 	knocked_out_total += 1
 	remaining = maxi(remaining - 1, 0)
+	if remaining == 0 and not spawning:  # last KO of the wave: zoom in on it
+		var camera := get_viewport().get_camera_2d()
+		if camera and camera.has_method("punch_in"):
+			camera.punch_in(enemy.global_position)
 	if hud:
 		hud.enemies_left = remaining
 	_check_cleared()

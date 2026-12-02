@@ -216,7 +216,7 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 
 	var heavy := clampf(force / 900.0, 0.0, 1.0)
 	HitFx.hit_stop(get_tree(), 0.04 + 0.1 * heavy)
-	HitFx.shake(get_viewport(), 1.0 + 5.0 * heavy)
+	HitFx.shake(get_viewport(), 1.0 + 5.0 * heavy, dir)
 	HitFx.spark(get_parent(), (global_position + from) / 2.0, 1.2 + 1.5 * heavy)
 	Sfx.play(&"hit", lerpf(0.95, 0.75, heavy))  # pitched down: less click, more thump
 	if heavy > 0.25:
@@ -243,7 +243,7 @@ func knock_out() -> void:
 		var c := camera.get_screen_center_position()
 		pos = pos.clamp(c - half, c + half)
 	HitFx.spark(get_parent(), pos, 3.5, Color("ff6a3a"))
-	HitFx.shake(get_viewport(), 7.0)
+	HitFx.shake(get_viewport(), 7.0, global_position - pos)  # toward where it flew off
 	Sfx.play(&"ko")
 	Music.duck(8.0, 0.25, 0.8)
 	Sfx.play(&"ko", 0.6, -9.0, 0.14)  # deeper echo right after, like it hit something far away
