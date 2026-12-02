@@ -27,6 +27,10 @@ const DUST_MIN_SPEED = 40.0
 const DUST_DEPTH = 4.0
 const DUST_INSET = 8.0
 const MAX_HEARTS = 3
+const JUMP_CUT = 0.45  # letting go of jump early keeps this much of the rise
+const JUMP_BUFFER = 0.12  # a jump pressed this long before it's possible still happens
+const COYOTE_TIME = 0.1  # grace period after walking off a ledge where a jump still counts as from the ground
+const LAND_MIN_SPEED = 150.0  # softer landings than this get no squash
 
 signal hearts_changed(hearts: int)
 signal out_of_hearts
@@ -46,6 +50,11 @@ var can_launch := true
 var jumps_left := MAX_JUMPS
 var surface_images := {}
 var hearts := MAX_HEARTS
+var jump_buffer := 0.0
+var coyote := 0.0
+var jump_rising := false
+var was_on_floor := true
+var squash_tween: Tween
 var hurt_timer := 0.0  # > 0 for 0.5s after an enemy hit: invincible and flickering
 var damage := 0.0  # Smash-style number: enemy hits raise it, knockback grows with it, resets on losing a heart
 var damage_label: DamageLabel
@@ -73,12 +82,16 @@ func _physics_process(delta: float) -> void:
 		hide()
 	hurt_timer = maxf(hurt_timer - delta, 0.0)
 	sprite.modulate.a = 0.35 if hurt_timer > 0.0 and int(hurt_timer * 16.0) % 2 == 0 else 1.0
+	jump_buffer = JUMP_BUFFER if Input.is_action_just_pressed("jump") else jump_buffer - delta
 	if is_on_floor():
 		jumps_left = MAX_JUMPS
+		coyote = COYOTE_TIME
 		if not launching:
 			can_launch = true
-	elif jumps_left == MAX_JUMPS:
-		jumps_left = MAX_JUMPS - 1
+	else:
+		coyote -= delta
+		if coyote <= 0.0 and jumps_left == MAX_JUMPS:
+			jumps_left = MAX_JUMPS - 1
 
 	if Input.is_action_just_pressed("launch") and can_launch:
 		dragging = true
@@ -103,7 +116,7 @@ func _physics_process(delta: float) -> void:
 	if launching:
 		launch_timer += delta
 		velocity.x = move_toward(velocity.x, 0, friction() * delta)
-		move_and_slide()
+		_move()
 		if slamming:
 			if is_on_floor():
 				launching = false
@@ -118,12 +131,22 @@ func _physics_process(delta: float) -> void:
 			jumps_left = maxi(jumps_left, 1)
 		return
 
-	if Input.is_action_just_pressed("jump") and jumps_left > 0:
-		if not is_on_floor():
+	if jump_buffer > 0.0 and jumps_left > 0:
+		if is_on_floor() or coyote > 0.0:
+			squash(Vector2(0.8, 1.25))
+		else:
 			spawn_effect(DOUBLE_JUMP_EFFECT)
 			Sfx.play(&"fling", 1.3, -8.0)  # soft puff of air
+			squash(Vector2(0.85, 1.2))
 		velocity.y = JUMP_VELOCITY
 		jumps_left -= 1
+		jump_buffer = 0.0
+		coyote = 0.0
+		jump_rising = true
+	if jump_rising and (velocity.y >= 0.0 or not Input.is_action_pressed("jump")):
+		jump_rising = false
+		if velocity.y < 0.0:
+			velocity.y *= JUMP_CUT
 
 	var direction := Input.get_axis("left", "right")
 	var accel: float
@@ -133,12 +156,53 @@ func _physics_process(delta: float) -> void:
 		accel = AIR_ACCEL if direction else AIR_DRAG
 	velocity.x = move_toward(velocity.x, direction * SPEED, accel * delta)
 
-	move_and_slide()
+	_move()
 
 	if direction:
 		sprite.flip_h = direction > 0
 	sprite.play("run" if velocity.x != 0 else "idle")
 	update_dust()
+
+
+func _move() -> void:
+	var fall := velocity.y
+	move_and_slide()
+	if is_on_floor() and not was_on_floor and fall > LAND_MIN_SPEED:
+		var k := clampf((fall - LAND_MIN_SPEED) / 550.0, 0.0, 1.0)
+		squash(Vector2(1.1 + 0.3 * k, 0.9 - 0.25 * k))
+		land_puff(k)
+	was_on_floor = is_on_floor()
+
+
+# Squash/stretch the sprite from its feet, springing back to normal.
+func squash(amount: Vector2) -> void:
+	if squash_tween:
+		squash_tween.kill()
+	squash_tween = create_tween()
+	squash_tween.tween_method(_set_squash, amount, Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _set_squash(s: Vector2) -> void:
+	sprite.scale = s
+	sprite.position.y = FEET.y * (1.0 - s.y)
+
+
+func land_puff(k: float) -> void:
+	var puff: CPUParticles2D = dust.duplicate()
+	puff.one_shot = true
+	puff.explosiveness = 1.0
+	puff.amount = 6 + int(10 * k)
+	puff.direction = Vector2.UP
+	puff.spread = 80.0
+	puff.initial_velocity_max = 60.0 + 80.0 * k
+	puff.top_level = true
+	get_parent().add_child(puff)
+	puff.global_position = global_position + FEET
+	var floor_hit := move_and_collide(Vector2(0, DUST_DEPTH), true)
+	if floor_hit:
+		puff.color = surface_color(floor_hit.get_collider(), floor_hit.get_position() + Vector2(0, DUST_DEPTH))
+	puff.emitting = true
+	puff.finished.connect(puff.queue_free)
 
 
 func friction() -> float:
@@ -192,7 +256,10 @@ func launch(pull: Vector2) -> void:
 	can_launch = false
 	slamming = absf(velocity.angle_to(Vector2.DOWN)) < SLAM_ANGLE
 	slam_start_y = global_position.y
+	jump_rising = false
 	dust.emitting = false
+	var stretch := 1.0 + 0.3 * strength
+	squash(Vector2(stretch, 1.0 / stretch) if absf(velocity.x) > absf(velocity.y) else Vector2(1.0 / stretch, stretch))
 	sprite.flip_h = velocity.x > 0
 	sprite.play("fling")
 
@@ -226,13 +293,15 @@ func respawn(pos: Vector2) -> void:
 	set_deferred("global_position", pos)
 	velocity = Vector2.ZERO
 	hurt_timer = 1.2
-	sprite.scale = Vector2.ZERO
-	var t := create_tween()
-	t.tween_interval(0.3)
-	t.tween_callback(func():
+	if squash_tween:
+		squash_tween.kill()
+	_set_squash(Vector2.ZERO)
+	squash_tween = create_tween()
+	squash_tween.tween_interval(0.3)
+	squash_tween.tween_callback(func():
 		HitFx.spark(get_parent(), global_position, 2.0, Color("b8f0ff"))
 		Sfx.play(&"spawn", 1.2))
-	t.tween_property(sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	squash_tween.tween_method(_set_squash, Vector2.ZERO, Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # Back to full hearts and a fresh number (the game over screen's testing-only Continue).
