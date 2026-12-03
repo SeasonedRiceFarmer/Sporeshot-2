@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 Sfx="*res://audio/sfx.gd"
 Music="*res://audio/music.gd"
 Volume="*res://audio/volume.gd"
+Cheats="*res://debug/cheats.gd"
 
 [display]
 

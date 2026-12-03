@@ -21,6 +21,7 @@ var knocked_out_total := 0  # enemies knocked out this run (for the game over sc
 var remaining := 0
 var spawning := false
 var hud: Control
+var run := 0  # bumped by every start_wave, so a wave's leftover timers know it was replaced (cheat wave skips)
 
 
 func _ready() -> void:
@@ -32,10 +33,13 @@ func _ready() -> void:
 		hud.current_wave = 1
 		hud.enemies_left = waves[0].enemies.size() if waves.size() > 0 else 0
 	await get_tree().create_timer(first_wave_delay).timeout
-	start_wave(0)
+	if run == 0:  # a cheat may have started a wave already
+		start_wave(0)
 
 
 func start_wave(index: int) -> void:
+	run += 1
+	var my_run := run
 	current = index
 	reached = index + 1
 	var wave := waves[index]
@@ -54,6 +58,8 @@ func start_wave(index: int) -> void:
 	for i in wave.enemies.size():
 		_spawn(wave.enemies[i], spots[i % spots.size()].global_position)
 		await get_tree().create_timer(wave.spawn_interval).timeout
+		if run != my_run:
+			return  # jumped to another wave meanwhile
 	spawning = false
 	_check_cleared()
 
@@ -61,10 +67,14 @@ func start_wave(index: int) -> void:
 # Flyers glide in from the nearer map edge; ground enemies pop in at the spot
 # after a short warning flash there.
 func _spawn(scene: PackedScene, target: Vector2) -> void:
+	var my_run := run
 	var enemy: Enemy = scene.instantiate()
 	if not enemy.flies:
 		HitFx.spark(get_parent(), target, 1.0, Color("b8f0ff"))  # warning
 		await get_tree().create_timer(spawn_warning).timeout
+		if run != my_run:
+			enemy.free()
+			return
 	get_parent().add_child(enemy)
 	enemy.knocked_out.connect(_on_enemy_out)
 	if not enemy.flies:
@@ -105,8 +115,21 @@ func _check_cleared() -> void:
 		Music.play(&"victory")
 		# TODO: victory screen. For now the game just sits on the cleared final wave.
 		return
+	var my_run := run
 	await get_tree().create_timer(between_waves_delay).timeout
-	start_wave(cleared + 1)
+	if run == my_run:
+		start_wave(cleared + 1)
+
+
+## Cheats: drop the current wave (its enemies vanish without counting as KOs) and start wave index.
+func jump_to_wave(index: int) -> void:
+	if waves.is_empty():
+		return
+	index = clampi(index, 0, waves.size() - 1)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.knocked_out.is_connected(_on_enemy_out):
+			enemy.queue_free()
+	start_wave(index)
 
 
 func _pop_banner(amount: float) -> void:
