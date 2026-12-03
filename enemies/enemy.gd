@@ -17,6 +17,8 @@ signal knocked_out(enemy: Enemy)
 @export var attack_knockback := Vector2(440, -280)  ## base push on the player at 0 damage (x = sideways)
 @export var attack_damage := 10.0  ## added to the player's number per hit
 @export var art_faces_right := true  ## which way the sprite art looks when not flipped
+@export var ko_color := Color(0, 0, 0, 0)  ## KO beam colour; fully transparent = use the damage number's colour
+@export var ko_rainbow := false  ## always get the special rainbow KO (bosses)
 
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 4
@@ -236,7 +238,10 @@ func knock_out() -> void:
 		return
 	is_out = true
 	knocked_out.emit(self)
-	KoFx.knockout(self, velocity, label.modulate)  # beam, KO! message, shake and boom
+	var color := ko_color if ko_color.a > 0.0 else label.modulate
+	var waves := get_tree().get_first_node_in_group("wave_manager")
+	var last_of_wave: bool = waves != null and waves.remaining == 0 and not waves.spawning
+	KoFx.knockout(self, velocity, color, ko_rainbow or last_of_wave)  # beam, KO! message, shake and boom
 	queue_free()
 
 

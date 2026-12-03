@@ -2,6 +2,8 @@ extends Area2D
 
 @export var spawn_path := NodePath("../Spawn")
 
+const PLAYER_KO_COLOR := Color("3ae0ff")  # the player's signature cyan KO beam
+
 
 func _ready() -> void:
 	collision_mask = 1 | 2 | 4  # world, player, enemies
@@ -10,7 +12,7 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.scene_file_path == "res://player/player.tscn":
-		KoFx.knockout(body, body.velocity, body.damage_label.modulate)  # before lose_heart resets the number
+		KoFx.knockout(body, body.velocity, PLAYER_KO_COLOR)
 		if body.has_method("lose_heart"):
 			body.lose_heart()
 		if body.get("hearts") == 0:

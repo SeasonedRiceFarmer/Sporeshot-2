@@ -16,6 +16,7 @@ uniform float life = 1.6;  // seconds, so things move at a steady speed whatever
 uniform float width = 32.0;  // band half-width, world px
 uniform float pix = 4.0;  // world px per effect pixel
 uniform float seed = 0.0;
+uniform float rainbow = 0.0;  // 1 = ignore tint: the hue sweeps along the beam and over time
 
 varying vec2 world;
 
@@ -52,10 +53,9 @@ vec3 hsv2rgb(vec3 c) {
 	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
 
-// A shade of the tint: hue shifted by dh, with the given saturation and brightness.
-vec3 shade(float dh, float s, float v) {
-	vec3 h = rgb2hsv(tint.rgb);
-	return hsv2rgb(vec3(fract(h.x + dh), s, v));
+// A shade of the base hue: shifted by dh, with the given saturation and brightness.
+vec3 shade(float base_hue, float dh, float s, float v) {
+	return hsv2rgb(vec3(fract(base_hue + dh), s, v));
 }
 
 void fragment() {
@@ -126,19 +126,28 @@ void fragment() {
 		discard;
 	}
 
+	// Base colour: the tint, or for a rainbow KO a hue that sweeps along the beam over time.
+	vec3 tint_hsv = rgb2hsv(tint.rgb);
+	float hue = tint_hsv.x;
+	vec3 base = tint.rgb;
+	if (rainbow > 0.5) {
+		hue = fract(x / 700.0 - time * 1.4);
+		base = hsv2rgb(vec3(hue, 0.85, 1.0));
+	}
+
 	vec3 col;
 	if (t < 0.025 || k > 0.82) {
 		col = vec3(1.0);  // white-hot core (and a white first flash)
 	} else if (k > 0.66) {
-		col = shade(0.14, 0.3, 1.0);  // pale, warm
+		col = shade(hue, 0.14, 0.3, 1.0);  // pale, warm
 	} else if (k > 0.5) {
-		col = shade(0.07, 0.7, 1.0);  // bright, warm
+		col = shade(hue, 0.07, 0.7, 1.0);  // bright, warm
 	} else if (k > 0.33) {
-		col = tint.rgb;
+		col = base;
 	} else if (k > 0.17) {
-		col = shade(-0.07, 0.9, 0.85);  // deeper, cooler
+		col = shade(hue, -0.07, 0.9, 0.85);  // deeper, cooler
 	} else {
-		col = shade(-0.13, 0.85, 0.45);  // dark outline
+		col = shade(hue, -0.13, 0.85, 0.45);  // dark outline
 	}
 	COLOR = vec4(col, 1.0);
 }

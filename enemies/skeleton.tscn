@@ -242,6 +242,7 @@ size = Vector2(20, 50)
 
 [node name="Skeleton" type="CharacterBody2D" unique_id=418128385]
 script = ExtResource("enemy_script")
+ko_color = Color(0.42, 0.72, 1, 1)
 walk_speed = 65.0
 windup = 0.4
 lunge_speed = 360.0

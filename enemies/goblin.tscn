@@ -236,6 +236,7 @@ size = Vector2(20, 34)
 
 [node name="Goblin" type="CharacterBody2D" unique_id=1062970565]
 script = ExtResource("enemy_script")
+ko_color = Color(0.36, 0.86, 0.3, 1)
 walk_speed = 130.0
 windup = 0.22
 lunge_speed = 430.0

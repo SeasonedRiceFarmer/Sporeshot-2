@@ -474,6 +474,7 @@ size = Vector2(26, 38)
 
 [node name="Minotaur" type="CharacterBody2D" unique_id=222075846]
 script = ExtResource("1_31ljo")
+ko_rainbow = true
 walk_speed = 60.0
 attack_range = 90.0
 windup = 0.55

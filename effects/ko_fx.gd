@@ -21,24 +21,27 @@ static var _white: ImageTexture
 
 var dir := Vector2.RIGHT  # from the blast point toward the stage
 var tint := Color("ffd23a")
+var rainbow := false
 var start := 0
 var mat: ShaderMaterial
 var area := Rect2()  # local rect the shader is drawn over
 
 
 ## Knock `who` out: beam, KO! message, freeze, shake and sound. velocity is how they were
-## moving; damage_color is their damage number's colour (white falls back to yellow).
-static func knockout(who: Node2D, velocity: Vector2, damage_color: Color) -> void:
+## moving; color is the beam's colour (a washed-out one falls back to yellow). rainbow
+## makes it a special rainbow KO (bosses, the last enemy of a wave).
+static func knockout(who: Node2D, velocity: Vector2, color: Color, rainbow := false) -> void:
 	var pos := who.global_position
 	var camera := who.get_viewport().get_camera_2d()
 	if camera:  # at the screen edge they flew out of, so you see the KO
 		var half := who.get_viewport_rect().size / camera.zoom / 2.0 - Vector2(12, 12)
 		var c := camera.get_screen_center_position()
 		pos = pos.clamp(c - half, c + half)
-	var color := damage_color if damage_color.s >= 0.3 else Color("ffd23a")
+	if color.s < 0.3:
+		color = Color("ffd23a")
 	var parent := who.get_parent()
-	var fx := blast(parent, pos, velocity, color)
-	_ko_message(who, pos, fx.dir, color)
+	var fx := blast(parent, pos, velocity, color, rainbow)
+	_ko_message(who, pos, fx.dir, color, rainbow)
 	HitFx.hit_stop(who.get_tree(), 0.07)
 	HitFx.shake(who.get_viewport(), 12.0, who.global_position - pos)  # toward where they flew off
 	Sfx.play(&"ko")
@@ -49,9 +52,10 @@ static func knockout(who: Node2D, velocity: Vector2, damage_color: Color) -> voi
 
 ## Just the beam, through world_pos. exit_velocity is how the fighter was moving; the beam
 ## points the opposite way, leaning toward the middle of the view.
-static func blast(parent: Node, world_pos: Vector2, exit_velocity: Vector2, color: Color) -> KoFx:
+static func blast(parent: Node, world_pos: Vector2, exit_velocity: Vector2, color: Color, rainbow := false) -> KoFx:
 	var fx := KoFx.new()
 	fx.tint = color
+	fx.rainbow = rainbow
 	fx.z_index = -10  # behind the map (0), in front of the backdrop (-100)
 	fx.process_mode = Node.PROCESS_MODE_ALWAYS
 	var to_center := Vector2.ZERO
@@ -68,7 +72,7 @@ static func blast(parent: Node, world_pos: Vector2, exit_velocity: Vector2, colo
 
 
 # "KO!" slams in near where they left the screen, wobbles, then pops away.
-static func _ko_message(who: Node, world_pos: Vector2, beam_dir: Vector2, color: Color) -> void:
+static func _ko_message(who: Node, world_pos: Vector2, beam_dir: Vector2, color: Color, rainbow := false) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 11  # above the HUD
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -107,6 +111,10 @@ static func _ko_message(who: Node, world_pos: Vector2, beam_dir: Vector2, color:
 	t.tween_property(label, "scale", Vector2(1.4, 1.4), 0.25).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(label, "modulate:a", 0.0, 0.25)
 	t.tween_callback(layer.queue_free)
+	if rainbow:  # cycle the text and its shadow through the rainbow while it's up
+		label.create_tween().set_ignore_time_scale(true).tween_method(func(v: float):
+			settings.font_color = Color.from_hsv(fmod(v, 1.0), 0.35, 1.0)
+			settings.shadow_color = Color.from_hsv(fmod(v + 0.5, 1.0), 0.9, 0.45), 0.0, 4.0, 1.4)
 
 
 func _ready() -> void:
@@ -123,6 +131,7 @@ func _ready() -> void:
 	mat.set_shader_parameter("width", WIDTH)
 	mat.set_shader_parameter("pix", PIX)
 	mat.set_shader_parameter("seed", randf() * 100.0)
+	mat.set_shader_parameter("rainbow", 1.0 if rainbow else 0.0)
 	material = mat
 	# Cover the whole band, both ways, plus room for the lines and sparkles beside it.
 	var side := dir.orthogonal() * WIDTH * 3.6

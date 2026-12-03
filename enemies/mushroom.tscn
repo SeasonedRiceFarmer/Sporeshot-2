@@ -319,6 +319,7 @@ size = Vector2(20, 36)
 
 [node name="Mushroom" type="CharacterBody2D" unique_id=161614256]
 script = ExtResource("enemy_script")
+ko_color = Color(1, 0.29, 0.23, 1)
 
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=311495810]
