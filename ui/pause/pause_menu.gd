@@ -73,6 +73,7 @@ func open() -> void:
 	box.show()
 	confirm.hide()
 	menu.show()
+	Music.muffle(true)
 	resume.grab_focus()
 	_pop(box)
 
@@ -83,6 +84,7 @@ func close() -> void:
 	is_open = false
 	Volume.save()
 	menu.hide()
+	Music.muffle(false)
 	get_tree().paused = false
 
 
@@ -101,6 +103,7 @@ func _cancel_restart() -> void:
 
 func _on_restart() -> void:
 	Volume.save()
+	Music.muffle(false)  # Music outlives the scene reload
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

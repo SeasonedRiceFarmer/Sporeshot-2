@@ -2,7 +2,8 @@ extends Node
 # Background music (autoload "Music"). Music.play(&"fight") crossfades to a track;
 # Music.stop() fades out. It plays through a "Music" bus that sits quieter than the
 # sound effects and softens the chiptune treble, and Music.duck() dips it briefly so a
-# big hit or knockout punches through.
+# big hit or knockout punches through. Music.muffle(true) makes it sound like it's
+# coming from another room (used by the pause menu).
 
 const V := "res://assets/vendor/Retro_Game_Music_Pack/"
 const TRACKS := {
@@ -13,17 +14,24 @@ const TRACKS := {
 const BUS := &"Music"
 const VOLUME_DB := -14.0  ## overall music level; the effects sit on top of this
 const FADE := 0.8  ## seconds for crossfades
+const MUFFLED_HZ := 650.0  ## low-pass cutoff while muffled; lower = more muffled
+const OPEN_HZ := 20000.0  ## cutoff with the filter wide open (no audible effect)
+const MUFFLE_TIME := 0.3  ## seconds to sweep in or out
 
 var _a: AudioStreamPlayer  # two players so tracks can crossfade
 var _b: AudioStreamPlayer
 var current := &""
 var user_db := 0.0  # the player's music volume (pause menu), on top of VOLUME_DB
 var _duck_tween: Tween
+var _lowpass: AudioEffectLowPassFilter
+var _muffle_tween: Tween
+var _muffled := false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # keeps playing on the paused game over screen
 	_make_bus()
+	_add_lowpass()
 	_a = _make_player()
 	_b = _make_player()
 
@@ -77,6 +85,34 @@ func duck(amount := 6.0, hold := 0.15, release := 0.5) -> void:
 	_duck_tween = create_tween()
 	_duck_tween.tween_interval(hold)
 	_duck_tween.tween_method(func(v): AudioServer.set_bus_volume_db(i, v), base - amount, base, release)
+
+
+## Sweep a low-pass filter in (true) or out (false) so the music sounds muffled.
+func muffle(on: bool) -> void:
+	if on == _muffled:
+		return
+	_muffled = on
+	var i := AudioServer.get_bus_index(BUS)
+	var lp := AudioServer.get_bus_effect_count(i) - 1  # added last in _add_lowpass()
+	if _muffle_tween:
+		_muffle_tween.kill()
+	if on:
+		AudioServer.set_bus_effect_enabled(i, lp, true)
+	# Sweep in log space so it sounds even (ears hear pitch on a log scale).
+	var from := log(_lowpass.cutoff_hz)
+	var to := log(MUFFLED_HZ if on else OPEN_HZ)
+	_muffle_tween = create_tween().set_ignore_time_scale(true)
+	_muffle_tween.tween_method(func(v): _lowpass.cutoff_hz = exp(v), from, to, MUFFLE_TIME) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if not on:  # fully open again: switch the filter off
+		_muffle_tween.tween_callback(AudioServer.set_bus_effect_enabled.bind(i, lp, false))
+
+
+func _add_lowpass() -> void:
+	var i := AudioServer.get_bus_index(BUS)
+	_lowpass = AudioEffectLowPassFilter.new()
+	_lowpass.cutoff_hz = OPEN_HZ
+	AudioServer.add_bus_effect(i, _lowpass)
+	AudioServer.set_bus_effect_enabled(i, AudioServer.get_bus_effect_count(i) - 1, false)
 
 
 func _make_player() -> AudioStreamPlayer:
