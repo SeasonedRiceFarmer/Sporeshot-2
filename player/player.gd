@@ -29,7 +29,6 @@ const DUST_INSET = 8.0
 const MAX_HEARTS = 3
 const CLOUD_FADE = Vector2(300, 380)  # falling below the map, the player fades out between these heights
 const FLASH_SHADER = preload("res://enemies/hit_flash.gdshader")
-const JUMP_CUT = 0.45  # letting go of jump early keeps this much of the rise
 const JUMP_BUFFER = 0.12  # a jump pressed this long before it's possible still happens
 const COYOTE_TIME = 0.1  # grace period after walking off a ledge where a jump still counts as from the ground
 const LAND_MIN_SPEED = 150.0  # softer landings than this get no squash
@@ -54,7 +53,6 @@ var surface_images := {}
 var hearts := MAX_HEARTS
 var jump_buffer := 0.0
 var coyote := 0.0
-var jump_rising := false
 var was_on_floor := true
 var squash_tween: Tween
 var hurt_timer := 0.0  # > 0 for 0.5s after an enemy hit: invincible and flickering
@@ -144,11 +142,6 @@ func _physics_process(delta: float) -> void:
 		jumps_left -= 1
 		jump_buffer = 0.0
 		coyote = 0.0
-		jump_rising = true
-	if jump_rising and (velocity.y >= 0.0 or not Input.is_action_pressed("jump")):
-		jump_rising = false
-		if velocity.y < 0.0:
-			velocity.y *= JUMP_CUT
 
 	var direction := Input.get_axis("left", "right")
 	var accel: float
@@ -258,7 +251,6 @@ func launch(pull: Vector2) -> void:
 	can_launch = false
 	slamming = absf(velocity.angle_to(Vector2.DOWN)) < SLAM_ANGLE
 	slam_start_y = global_position.y
-	jump_rising = false
 	dust.emitting = false
 	var stretch := 1.0 + 0.3 * strength
 	squash(Vector2(stretch, 1.0 / stretch) if absf(velocity.x) > absf(velocity.y) else Vector2(1.0 / stretch, stretch))

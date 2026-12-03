@@ -10,6 +10,7 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.scene_file_path == "res://player/player.tscn":
+		KoFx.knockout(body, body.velocity, body.damage_label.modulate)  # before lose_heart resets the number
 		if body.has_method("lose_heart"):
 			body.lose_heart()
 		if body.get("hearts") == 0:

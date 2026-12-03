@@ -236,17 +236,7 @@ func knock_out() -> void:
 		return
 	is_out = true
 	knocked_out.emit(self)
-	var pos := global_position
-	var camera := get_viewport().get_camera_2d()
-	if camera:  # burst at the screen edge it flew out of, so you see the KO
-		var half := get_viewport_rect().size / camera.zoom / 2.0 - Vector2(12, 12)
-		var c := camera.get_screen_center_position()
-		pos = pos.clamp(c - half, c + half)
-	HitFx.spark(get_parent(), pos, 3.5, Color("ff6a3a"))
-	HitFx.shake(get_viewport(), 7.0, global_position - pos)  # toward where it flew off
-	Sfx.play(&"ko")
-	Music.duck(8.0, 0.25, 0.8)
-	Sfx.play(&"ko", 0.6, -9.0, 0.14)  # deeper echo right after, like it hit something far away
+	KoFx.knockout(self, velocity, label.modulate)  # beam, KO! message, shake and boom
 	queue_free()
 
 
