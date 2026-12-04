@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/title/title_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://backdrop/backdrop.tscn" id="2_backdrop"]
+[ext_resource type="FontFile" path="res://ui/font/pixel_font.fnt" id="3_font"]
+[ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://ui/title/textures/logo.png" id="5_logo"]
+[ext_resource type="StyleBox" path="res://ui/kit/button.tres" id="k_button"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_hover.tres" id="k_button_hover"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_pressed.tres" id="k_button_pressed"]
+[ext_resource type="StyleBox" path="res://ui/kit/panel.tres" id="k_panel"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_heading"]
+font = ExtResource("3_font")
+font_size = 21
+font_color = Color(1, 0.82, 0.23, 1)
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(3, 3)
+
+[sub_resource type="LabelSettings" id="LabelSettings_key"]
+font = ExtResource("3_font")
+font_size = 14
+font_color = Color(1, 0.82, 0.23, 1)
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(2, 2)
+
+[sub_resource type="LabelSettings" id="LabelSettings_text"]
+font = ExtResource("3_font")
+font_size = 14
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(2, 2)
+
+[node name="TitleScreen" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Backdrop" parent="." instance=ExtResource("2_backdrop")]
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, 330)
+zoom = Vector2(2, 2)
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Center" type="CenterContainer" parent="UI"]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="UI/Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Control" parent="UI/Center/Box"]
+custom_minimum_size = Vector2(876, 144)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="UI/Center/Box/Title"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hero" type="Control" parent="UI/Center/Box"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Mushroom" type="AnimatedSprite2D" parent="UI/Center/Box/Hero"]
+texture_filter = 1
+scale = Vector2(4, 4)
+sprite_frames = ExtResource("4_frames")
+animation = &"idle"
+offset = Vector2(0, -36)
+
+[node name="Play" type="Button" parent="UI/Center/Box"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("k_button")
+theme_override_styles/hover = ExtResource("k_button_hover")
+theme_override_styles/pressed = ExtResource("k_button_pressed")
+theme_override_styles/focus = ExtResource("k_button_hover")
+text = "Play"
+
+[node name="Quit" type="Button" parent="UI/Center/Box"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("k_button")
+theme_override_styles/hover = ExtResource("k_button_hover")
+theme_override_styles/pressed = ExtResource("k_button_pressed")
+theme_override_styles/focus = ExtResource("k_button_hover")
+text = "Quit"
+
+[node name="Controls" type="PanelContainer" parent="UI"]
+texture_filter = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("k_panel")
+
+[node name="Box" type="VBoxContainer" parent="UI/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="UI/Controls/Box"]
+layout_mode = 2
+text = "CONTROLS"
+label_settings = SubResource("LabelSettings_heading")
+
+[node name="Grid" type="GridContainer" parent="UI/Controls/Box"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="FlingKey" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Drag mouse"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="Fling" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Fling"
+label_settings = SubResource("LabelSettings_text")
+
+[node name="MoveKey" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "WASD / Arrows"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="Move" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Move"
+label_settings = SubResource("LabelSettings_text")
+
+[node name="JumpKey" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "W / Up / Space"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="Jump" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Jump"
+label_settings = SubResource("LabelSettings_text")
+
+[node name="PauseKey" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Esc / P"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="Pause" type="Label" parent="UI/Controls/Box/Grid"]
+layout_mode = 2
+text = "Pause"
+label_settings = SubResource("LabelSettings_text")
+
+[node name="Fade" type="ColorRect" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.02, 0.08, 1)

@@ -1,24 +1,27 @@
 extends CanvasLayer
 # Pause menu: Esc or P pauses, so does the pause button in the top right corner, and so
-# does the window losing focus. Resume, Restart (asks to confirm first), music and sound
-# volume sliders, and Quit (hidden in web builds, where it can't close the tab).
+# does the window losing focus. Resume, Restart and Title Screen (both ask to confirm first),
+# music and sound volume sliders, and Quit (hidden in web builds, where it can't close the tab).
 # Layout lives in pause_menu.tscn; volumes are saved through the Volume autoload.
 
 @onready var menu: Control = $Menu
 @onready var box: Control = $Menu/Center/Box
 @onready var resume: Button = $Menu/Center/Box/Resume
 @onready var restart: Button = $Menu/Center/Box/Restart
+@onready var to_title: Button = $Menu/Center/Box/ToTitle
 @onready var quit: Button = $Menu/Center/Box/Quit
 @onready var music_slider: HSlider = $Menu/Center/Box/Volume/MusicSlider
 @onready var music_value: Label = $Menu/Center/Box/Volume/MusicValue
 @onready var sfx_slider: HSlider = $Menu/Center/Box/Volume/SfxSlider
 @onready var sfx_value: Label = $Menu/Center/Box/Volume/SfxValue
 @onready var confirm: Control = $Menu/Center/Confirm
+@onready var confirm_title: Label = $Menu/Center/Confirm/Title
 @onready var confirm_yes: Button = $Menu/Center/Confirm/Buttons/Yes
 @onready var confirm_no: Button = $Menu/Center/Confirm/Buttons/No
 @onready var pause_button: TextureButton = $PauseButton
 
 var is_open := false
+var _leave_to_title := false  # what the confirm box's Yes does: back to the title, or restart
 
 
 func _ready() -> void:
@@ -37,6 +40,7 @@ func _ready() -> void:
 	pause_button.pressed.connect(open)
 	resume.pressed.connect(close)
 	restart.pressed.connect(_ask_restart)
+	to_title.pressed.connect(_ask_restart.bind(true))
 	confirm_yes.pressed.connect(_on_restart)
 	confirm_no.pressed.connect(_cancel_restart)
 	quit.pressed.connect(_on_quit)
@@ -88,7 +92,10 @@ func close() -> void:
 	get_tree().paused = false
 
 
-func _ask_restart() -> void:
+func _ask_restart(to_title_screen := false) -> void:
+	_leave_to_title = to_title_screen
+	confirm_title.text = "QUIT RUN" if to_title_screen else "RESTART RUN"
+	confirm_yes.text = "Quit" if to_title_screen else "Restart"
 	box.hide()
 	confirm.show()
 	confirm_no.grab_focus()  # the safe choice is the default
@@ -98,14 +105,17 @@ func _ask_restart() -> void:
 func _cancel_restart() -> void:
 	confirm.hide()
 	box.show()
-	restart.grab_focus()
+	(to_title if _leave_to_title else restart).grab_focus()
 
 
 func _on_restart() -> void:
 	Volume.save()
 	Music.muffle(false)  # Music outlives the scene reload
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	if _leave_to_title:
+		get_tree().change_scene_to_file("res://ui/title/title_screen.tscn")
+	else:
+		get_tree().reload_current_scene()
 
 
 func _on_quit() -> void:

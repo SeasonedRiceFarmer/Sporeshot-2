@@ -1,0 +1,13 @@
+[gd_resource type="StyleBox" script_class="PixelStyleBox" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/kit/pixel_style_box.gd" id="1_box"]
+[ext_resource type="Texture2D" path="res://ui/kit/textures/panel.png" id="2_tex"]
+
+[resource]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+script = ExtResource("1_box")
+texture = ExtResource("2_tex")
+margin = 4

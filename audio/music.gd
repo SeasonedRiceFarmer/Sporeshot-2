@@ -10,6 +10,7 @@ const TRACKS := {
 	&"fight": "level2.ogg",
 	&"final": "level1.ogg",  # last wave: faster and busier
 	&"victory": "ending.ogg",
+	&"title": "title.ogg",
 }
 const BUS := &"Music"
 const VOLUME_DB := -14.0  ## overall music level; the effects sit on top of this
