@@ -115,7 +115,7 @@ func jump_to_wave(index: int) -> void:
 func ko_all() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not enemy.is_out:
-			enemy.knock_out()
+			enemy.knock_out(true)  # even a boss below its KO threshold
 
 
 ## A test enemy that doesn't count toward the wave.

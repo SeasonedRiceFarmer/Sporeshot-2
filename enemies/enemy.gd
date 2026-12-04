@@ -19,6 +19,8 @@ signal knocked_out(enemy: Enemy)
 @export var art_faces_right := true  ## which way the sprite art looks when not flipped
 @export var ko_color := Color(0, 0, 0, 0)  ## KO beam colour; fully transparent = use the damage number's colour
 @export var ko_rainbow := false  ## always get the special rainbow KO (bosses)
+@export var ko_threshold := 0.0  ## damage needed before it can be knocked out; below it, flying off or falling in the void just sends it back to the stage
+@export var boss_name := ""  ## set for a boss: a name banner when it arrives and a bigger attack warning
 
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 4
@@ -33,6 +35,9 @@ var entering := 0.0  # > 0 while flying in from the map edge
 var entry_tween: Tween
 var attacking := false  # set by AI during a lunge/dive; touching the player then hits them
 var steers := false  # AI scripts set this so the base class doesn't brake their movement
+var returning := false  # flying back to the stage after a knockout it was too tough for
+var return_y := 0.0  # height of the spot it's flying back to
+var announced := false  # boss banner shown
 
 var sprite: AnimatedSprite2D
 var hurtbox: Area2D
@@ -55,6 +60,9 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	_make_hurtbox()
 	label = DamageLabel.create(self, label_offset)
+	if ko_threshold > 0.0:
+		label.goal = ko_threshold  # shows "damage/goal" until it can be knocked out
+		label.set_damage(damage, false)
 	_make_trail()
 
 
@@ -78,9 +86,12 @@ func _physics_process(delta: float) -> void:
 		entering -= delta
 		if not flies:  # ballistic arc onto the map; ends on landing
 			velocity += get_gravity() * delta
+			if returning and collision_mask == 0 and velocity.y > 0.0 and global_position.y < return_y - 20.0:
+				collision_mask = 1  # coming down onto the stage: solid again so it lands
 			move_and_slide()
 			if is_on_floor():  # land with a thud instead of sliding off the edge
 				entering = 0.0
+				returning = false
 				velocity.x = 0.0
 				_squash(Vector2(1.3, 0.75))
 				Sfx.play(&"bonk", 0.7 / weight)
@@ -150,6 +161,7 @@ func appear_at(pos: Vector2) -> void:
 	t.tween_property(sprite, "scale", sprite_scale, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	HitFx.spark(get_parent(), pos, 2.0, Color("b8f0ff"))
 	Sfx.play(&"spawn")
+	_announce()
 
 
 ## Fly in from start (off the map edge) to target. Ground enemies are launched in an arc
@@ -168,6 +180,7 @@ func enter_from(start: Vector2, target: Vector2, duration := 1.2) -> void:
 		var g := Vector2.DOWN * float(ProjectSettings.get_setting("physics/2d/default_gravity"))
 		velocity = (target - start) / duration - 0.5 * g * duration
 		entering = duration + 1.0  # extra time in case it lands a bit late
+	_announce()
 
 
 func _hit_player(player: Node2D) -> void:
@@ -185,10 +198,13 @@ func face(dir: float) -> void:
 		sprite.flip_h = (dir < 0.0) == art_faces_right
 
 
-## Brief red flash + crouch: the "I'm about to attack" warning.
+## Brief red flash + crouch: the "I'm about to attack" warning. Bosses get a bigger one:
+## a "!" over their head, a ground shake and a deeper rumble.
 func telegraph(duration: float) -> void:
 	_squash(Vector2(1.2, 0.8))
 	Sfx.play(&"warn", 0.9 / sqrt(weight))
+	if boss_name != "":
+		_boss_warning(duration)
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", Color(1.8, 0.45, 0.45), duration * 0.5)
 	t.tween_property(sprite, "modulate", Color.WHITE, duration * 0.5)
@@ -205,6 +221,9 @@ func ground_ahead(dir: float, reach := 18.0) -> bool:
 func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	attacking = false
 	entering = 0.0
+	if returning:  # hit on the way back up: solid again so it can't fall through the floor
+		returning = false
+		collision_mask = 1
 	if entry_tween:
 		entry_tween.kill()
 	hit_cooldown = 0.3
@@ -217,6 +236,8 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	spin = signf(dir.x if dir.x != 0.0 else 1.0) * force / 45.0
 
 	var heavy := clampf(force / 900.0, 0.0, 1.0)
+	if ko_threshold > 0.0 and damage >= ko_threshold and damage - lerpf(min_damage_per_hit, max_damage_per_hit, power) < ko_threshold:
+		_threshold_reached()
 	HitFx.hit_stop(get_tree(), 0.04 + 0.1 * heavy)
 	HitFx.shake(get_viewport(), 1.0 + 5.0 * heavy, dir)
 	HitFx.spark(get_parent(), (global_position + from) / 2.0, 1.2 + 1.5 * heavy)
@@ -233,8 +254,12 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 
 
 ## Remove from play (blast zone or pit). Emits knocked_out for the wave system.
-func knock_out() -> void:
+## Below ko_threshold it flies back to the stage instead, unless forced (cheats).
+func knock_out(force := false) -> void:
 	if is_out:
+		return
+	if damage < ko_threshold and not force:
+		_return_to_stage()
 		return
 	is_out = true
 	knocked_out.emit(self)
@@ -243,6 +268,135 @@ func knock_out() -> void:
 	var last_of_wave: bool = waves != null and waves.remaining == 0 and not waves.spawning
 	KoFx.knockout(self, velocity, color, ko_rainbow or last_of_wave)  # beam, KO! message, shake and boom
 	queue_free()
+
+
+# Too tough to be knocked out yet: shoot back up onto the stage in a high arc, passing
+# through the islands on the way up, and land on the landing spot nearest to where it fell.
+func _return_to_stage() -> void:
+	var g := Vector2.DOWN * float(ProjectSettings.get_setting("physics/2d/default_gravity"))
+	var start := global_position
+	var zone := get_tree().get_first_node_in_group("blast_zone")
+	if zone:  # back inside the blast zone right away, so it doesn't count as out again
+		var r := Rect2(zone.global_position + zone.rect.position, zone.rect.size).grow(-60.0)
+		start = start.clamp(r.position, r.end)
+	var target := start
+	var best := INF
+	for spot: Node2D in get_tree().get_nodes_in_group("landing_spot"):
+		var d := absf(spot.global_position.x - start.x)
+		if d < best:
+			best = d
+			target = spot.global_position
+	global_position = start
+	hitstun = 0.0
+	attacking = false
+	spin = 0.0
+	sprite.rotation = 0.0
+	if entry_tween:
+		entry_tween.kill()
+	if flies:
+		enter_from(start, target + Vector2(0, -90), 1.0)
+	else:
+		# Top of the arc: above the landing spot, and a hop up from where it came back in.
+		# Knocked out the top, it's already high enough to just drop.
+		var peak_y := target.y - 160.0
+		if start.y > peak_y:
+			peak_y = minf(peak_y, start.y - 60.0)
+		else:
+			peak_y = start.y
+		var up := sqrt(2.0 * g.y * (start.y - peak_y))
+		var duration := up / g.y + sqrt(2.0 * (target.y - peak_y) / g.y)
+		velocity = Vector2((target.x - start.x) / duration, -up)
+		entering = duration + 1.5
+		returning = true
+		return_y = target.y
+		collision_mask = 0  # pass up through the islands
+		trail.emitting = true
+	_flash()
+	_squash(Vector2(0.7, 1.4))
+	HitFx.spark(get_parent(), global_position, 2.5, Color("ff6a3a"))
+	Sfx.play(&"boing", 0.7)
+	Sfx.play(&"hit_heavy", 0.5, -4.0)
+
+
+# The boss's bigger attack warning: "!" over its head, ground shake, deeper rumble.
+func _boss_warning(duration: float) -> void:
+	var mark := Label.new()
+	mark.text = "!"
+	mark.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mark.z_index = 70
+	var s := LabelSettings.new()
+	s.font = preload("res://ui/font/pixel_font.fnt")
+	s.font_size = 42
+	s.font_color = Color(1, 0.29, 0.23)
+	s.shadow_color = Color(0.004, 0.086, 0.051)
+	s.shadow_offset = Vector2(4, 4)
+	mark.label_settings = s
+	add_child(mark)
+	mark.reset_size()
+	mark.position = label_offset + Vector2(-mark.size.x / 2.0, -mark.size.y - 30.0)  # clear of the damage number
+	mark.pivot_offset = mark.size / 2.0
+	var t := mark.create_tween()
+	t.tween_property(mark, "scale", Vector2.ONE, 0.15).from(Vector2(2.2, 2.2)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(maxf(duration - 0.15, 0.05))
+	t.tween_callback(mark.queue_free)
+	var blink := mark.create_tween().set_loops()  # flicker red/white so it reads at a glance
+	blink.tween_callback(func(): s.font_color = Color.WHITE).set_delay(0.08)
+	blink.tween_callback(func(): s.font_color = Color(1, 0.29, 0.23)).set_delay(0.08)
+	HitFx.shake(get_viewport(), 3.5, Vector2.DOWN)
+	HitFx.spark(get_parent(), global_position + Vector2(0, 18), 1.6, Color("ddb292"))
+	Sfx.play(&"thud", 0.6, 2.0)
+
+
+# Damage just reached ko_threshold: from now on it can be knocked out.
+func _threshold_reached() -> void:
+	label.goal = 0.0  # back to a plain number
+	Sfx.play(&"wave_clear", 1.25, -2.0)
+	HitFx.spark(get_parent(), global_position + label_offset, 3.0, Color("ff3a2a"))
+
+
+# Boss arrival: name banner, a dramatic zoom and a low boom.
+func _announce() -> void:
+	if announced or boss_name == "":
+		return
+	announced = true
+	var layer := CanvasLayer.new()
+	layer.layer = 11
+	get_tree().current_scene.add_child(layer)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override(&"separation", 16)  # the big font's glyphs hang low
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	layer.add_child(box)
+	var font := preload("res://ui/font/pixel_font.fnt")
+	for line in [[boss_name.to_upper(), 56, Color(1, 0.82, 0.23)], ["Get it to %d to knock it out" % roundi(ko_threshold), 21, Color.WHITE]]:
+		if line[0] == "Get it to 0 to knock it out":
+			continue
+		var l := Label.new()
+		l.text = line[0]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var s := LabelSettings.new()
+		s.font = font
+		s.font_size = line[1]
+		s.font_color = line[2]
+		s.shadow_color = Color(0.004, 0.086, 0.051)
+		s.shadow_offset = Vector2(6, 6) if line[1] > 30 else Vector2(3, 3)
+		l.label_settings = s
+		box.add_child(l)
+	var view := get_viewport().get_visible_rect().size
+	box.reset_size()
+	box.size.x = view.x
+	box.position = Vector2(-view.x, 130)
+	var t := box.create_tween()
+	t.tween_property(box, "position:x", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(2.2)
+	t.tween_property(box, "position:x", view.x, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.tween_callback(layer.queue_free)
+	var camera := get_viewport().get_camera_2d()
+	if camera and camera.has_method("punch_in"):
+		camera.punch_in(global_position, 1.4)
+	HitFx.shake(get_viewport(), 8.0)
+	Sfx.play(&"ko", 0.5, -2.0)
+	Music.duck(8.0, 0.6, 1.0)
 
 
 func _flash() -> void:
