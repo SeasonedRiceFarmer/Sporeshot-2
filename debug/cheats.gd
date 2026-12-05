@@ -1,6 +1,5 @@
 extends CanvasLayer
-# Testing cheats. Only exist in debug builds (running from the editor or a debug export):
-# in a release export this node deletes itself on startup, so players can't hit it.
+# Cheats, for everyone (editor and exported builds alike).
 # F1 turns cheats on/off (off at the start); while on, a list of keys sits bottom left.
 # Uses raw keys instead of input map actions so nothing leaks into project settings.
 
@@ -26,9 +25,6 @@ var _hooked_player: Node  # the player whose hearts_changed god mode listens to
 
 
 func _ready() -> void:
-	if not OS.is_debug_build():
-		queue_free()
-		return
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS  # the overlay stays up in the pause menu
 	label = Label.new()
