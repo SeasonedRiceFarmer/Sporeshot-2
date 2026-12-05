@@ -15,6 +15,7 @@ const BUTTONS_DELAY := 4.0  ## seconds after stepping in before the buttons show
 const RING_FROM := -210.0  ## ring height above the emblem as it starts descending
 const RING_TO := -105.0  ## where it settles
 const SHAFT_ANGLE := -22.0  ## degrees; the light comes in from the upper right
+const PIANO_FROM := 20.0  ## seconds into the piano track to start; the drums come in at 24
 const WON_TOP := 22.0  ## where "YOU WON!" moves up to once the HUD has faded
 const WARM := Color(1.0, 0.9, 0.74)  ## tint on the player in the golden light
 const ARROW_EDGE := 70.0  ## how far in from the screen edge the arrow stays when the emblem is off screen
@@ -142,8 +143,8 @@ func transform() -> void:
 	var pause_menu := get_tree().get_first_node_in_group("pause_menu")
 	if pause_menu:
 		pause_menu.hide_button = true
-	Music.play(&"ceremony")
-	Music.play_ambience(CROWD, -8.0, 3.0)
+	Music.play(&"ceremony", PIANO_FROM)
+	Music.play_ambience(CROWD, -2.0, 3.0)  # loops under the piano until you quit or restart
 	_show_light()
 	get_tree().create_timer(BUTTONS_DELAY).timeout.connect(_show_buttons)
 

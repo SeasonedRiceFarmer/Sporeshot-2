@@ -22,7 +22,7 @@ const MUFFLED_HZ := 650.0  ## low-pass cutoff while muffled; lower = more muffle
 const OPEN_HZ := 20000.0  ## cutoff with the filter wide open (no audible effect)
 const MUFFLE_TIME := 0.3  ## seconds to sweep in or out
 const CROWD_BUS := &"Crowd"
-const CROWD_HZ := 700.0  ## the crowd's low-pass: only the low roar gets through, like it's far away
+const CROWD_HZ := 4000.0  ## the crowd's low-pass: just takes the edge off, the cheering itself gets through
 
 var _a: AudioStreamPlayer  # two players so tracks can crossfade
 var _b: AudioStreamPlayer
@@ -47,8 +47,9 @@ func _ready() -> void:
 	_ambience.bus = CROWD_BUS
 
 
-## Crossfade to a track (does nothing if it's already playing).
-func play(track: StringName) -> void:
+## Crossfade to a track (does nothing if it's already playing). from = seconds into the
+## track to start at (it still loops back to the very start).
+func play(track: StringName, from := 0.0) -> void:
 	if track == current and _a.playing:
 		return
 	current = track
@@ -60,7 +61,7 @@ func play(track: StringName) -> void:
 	_b = old
 	_a.stream = stream
 	_a.volume_db = -40.0
-	_a.play()
+	_a.play(from)
 	var t := create_tween().set_parallel()
 	t.tween_property(_a, "volume_db", 0.0, FADE)
 	if _b.playing:
@@ -174,7 +175,7 @@ func _make_bus() -> void:
 
 
 # Crowd bus, feeding into the Music bus (so the music volume and the pause muffle apply):
-# a steep low-pass and a big, mostly-wet reverb so it sounds far away, and quiet.
+# a gentle low-pass and some stadium reverb so it sounds a little way off, and quiet.
 func _make_crowd_bus() -> void:
 	if AudioServer.get_bus_index(CROWD_BUS) != -1:
 		return
@@ -182,14 +183,14 @@ func _make_crowd_bus() -> void:
 	var i := AudioServer.bus_count - 1
 	AudioServer.set_bus_name(i, CROWD_BUS)
 	AudioServer.set_bus_send(i, BUS)
-	AudioServer.set_bus_volume_db(i, -10.0)
+	AudioServer.set_bus_volume_db(i, -6.0)
 	var lp := AudioEffectLowPassFilter.new()
 	lp.cutoff_hz = CROWD_HZ
-	lp.db = AudioEffectFilter.FILTER_24DB
+	lp.db = AudioEffectFilter.FILTER_12DB
 	AudioServer.add_bus_effect(i, lp)
 	var verb := AudioEffectReverb.new()
-	verb.room_size = 0.9
-	verb.damping = 0.7
-	verb.dry = 0.25
-	verb.wet = 0.6
+	verb.room_size = 0.7
+	verb.damping = 0.5
+	verb.dry = 0.7
+	verb.wet = 0.35
 	AudioServer.add_bus_effect(i, verb)
