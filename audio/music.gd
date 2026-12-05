@@ -3,7 +3,9 @@ extends Node
 # Music.stop() fades out. It plays through a "Music" bus that sits quieter than the
 # sound effects and softens the chiptune treble, and Music.duck() dips it briefly so a
 # big hit or knockout punches through. Music.muffle(true) makes it sound like it's
-# coming from another room (used by the pause menu).
+# coming from another room (used by the pause menu). Music.play_ambience() loops a
+# background sound (the victory crowd) on a "Crowd" bus that makes it sound distant and
+# faint: muffled, echoing, and quiet under the music.
 
 const V := "res://assets/vendor/Retro_Game_Music_Pack/"
 const TRACKS := {
@@ -11,6 +13,7 @@ const TRACKS := {
 	&"final": "level1.ogg",  # last wave: faster and busier
 	&"victory": "ending.ogg",
 	&"title": "title.ogg",
+	&"ceremony": "res://assets/vendor/DizzyCrow_Piano/valentin.ogg",  # victory ceremony piano
 }
 const BUS := &"Music"
 const VOLUME_DB := -14.0  ## overall music level; the effects sit on top of this
@@ -18,6 +21,8 @@ const FADE := 0.8  ## seconds for crossfades
 const MUFFLED_HZ := 650.0  ## low-pass cutoff while muffled; lower = more muffled
 const OPEN_HZ := 20000.0  ## cutoff with the filter wide open (no audible effect)
 const MUFFLE_TIME := 0.3  ## seconds to sweep in or out
+const CROWD_BUS := &"Crowd"
+const CROWD_HZ := 700.0  ## the crowd's low-pass: only the low roar gets through, like it's far away
 
 var _a: AudioStreamPlayer  # two players so tracks can crossfade
 var _b: AudioStreamPlayer
@@ -27,6 +32,8 @@ var _duck_tween: Tween
 var _lowpass: AudioEffectLowPassFilter
 var _muffle_tween: Tween
 var _muffled := false
+var _ambience: AudioStreamPlayer
+var _ambience_tween: Tween
 
 
 func _ready() -> void:
@@ -35,6 +42,9 @@ func _ready() -> void:
 	_add_lowpass()
 	_a = _make_player()
 	_b = _make_player()
+	_make_crowd_bus()
+	_ambience = _make_player()
+	_ambience.bus = CROWD_BUS
 
 
 ## Crossfade to a track (does nothing if it's already playing).
@@ -42,7 +52,8 @@ func play(track: StringName) -> void:
 	if track == current and _a.playing:
 		return
 	current = track
-	var stream: AudioStream = load(V + TRACKS[track])
+	var path: String = TRACKS[track]
+	var stream: AudioStream = load(path if path.begins_with("res://") else V + path)
 	stream.loop = true  # every track in the pack loops seamlessly
 	var old := _a
 	_a = _b
@@ -64,6 +75,30 @@ func stop(fade := FADE) -> void:
 			var t := create_tween()
 			t.tween_property(p, "volume_db", -40.0, fade)
 			t.tween_callback(p.stop)
+
+
+## Loop a background sound on the Crowd bus (distant and faint), fading in. volume_db is
+## on top of the bus's own quietness. Replaces whatever ambience was playing.
+func play_ambience(path: String, volume_db := -6.0, fade := 2.5) -> void:
+	var stream: AudioStream = load(path)
+	stream.loop = true
+	if _ambience_tween:
+		_ambience_tween.kill()
+	_ambience.stream = stream
+	_ambience.volume_db = -40.0
+	_ambience.play()
+	_ambience_tween = create_tween()
+	_ambience_tween.tween_property(_ambience, "volume_db", volume_db, fade).set_ease(Tween.EASE_OUT)
+
+
+func stop_ambience(fade := 1.0) -> void:
+	if _ambience_tween:
+		_ambience_tween.kill()
+	if not _ambience.playing:
+		return
+	_ambience_tween = create_tween()
+	_ambience_tween.tween_property(_ambience, "volume_db", -40.0, fade)
+	_ambience_tween.tween_callback(_ambience.stop)
 
 
 ## Set the player's music volume, 0..1 (0 mutes). Used by the Volume settings.
@@ -136,3 +171,25 @@ func _make_bus() -> void:
 	shelf.cutoff_hz = 3000.0
 	shelf.gain = 0.4  # about -8 dB above the cutoff
 	AudioServer.add_bus_effect(i, shelf)
+
+
+# Crowd bus, feeding into the Music bus (so the music volume and the pause muffle apply):
+# a steep low-pass and a big, mostly-wet reverb so it sounds far away, and quiet.
+func _make_crowd_bus() -> void:
+	if AudioServer.get_bus_index(CROWD_BUS) != -1:
+		return
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, CROWD_BUS)
+	AudioServer.set_bus_send(i, BUS)
+	AudioServer.set_bus_volume_db(i, -10.0)
+	var lp := AudioEffectLowPassFilter.new()
+	lp.cutoff_hz = CROWD_HZ
+	lp.db = AudioEffectFilter.FILTER_24DB
+	AudioServer.add_bus_effect(i, lp)
+	var verb := AudioEffectReverb.new()
+	verb.room_size = 0.9
+	verb.damping = 0.7
+	verb.dry = 0.25
+	verb.wet = 0.6
+	AudioServer.add_bus_effect(i, verb)

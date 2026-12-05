@@ -21,6 +21,7 @@ var knocked_out_total := 0  # enemies knocked out this run (for the game over sc
 var remaining := 0
 var spawning := false
 var hud: Control
+var won := false  # every wave cleared: the victory ceremony (ui/victory) takes over
 var run := 0  # bumped by every start_wave, so a wave's leftover timers know it was replaced (cheat wave skips)
 
 
@@ -111,9 +112,9 @@ func _check_cleared() -> void:
 	if hud:
 		_pop_banner(1.2)
 	if cleared + 1 >= waves.size():
-		all_waves_cleared.emit()
+		won = true
+		all_waves_cleared.emit()  # ui/victory starts the ceremony
 		Music.play(&"victory")
-		# TODO: victory screen. For now the game just sits on the cleared final wave.
 		return
 	var my_run := run
 	await get_tree().create_timer(between_waves_delay).timeout

@@ -21,10 +21,12 @@ extends CanvasLayer
 @onready var pause_button: TextureButton = $PauseButton
 
 var is_open := false
+var hide_button := false  # set by the victory ceremony while the HUD is faded out
 var _leave_to_title := false  # what the confirm box's Yes does: back to the title, or restart
 
 
 func _ready() -> void:
+	add_to_group("pause_menu")
 	menu.hide()
 	confirm.hide()
 	quit.visible = not OS.has_feature("web")
@@ -50,7 +52,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	pause_button.visible = not get_tree().paused  # hidden in the menu and on the game over screen
+	pause_button.visible = not get_tree().paused and not hide_button  # hidden in the menu and on the game over screen
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -111,6 +113,7 @@ func _cancel_restart() -> void:
 func _on_restart() -> void:
 	Volume.save()
 	Music.muffle(false)  # Music outlives the scene reload
+	Music.stop_ambience(0.2)  # the victory crowd, if it's playing
 	get_tree().paused = false
 	if _leave_to_title:
 		get_tree().change_scene_to_file("res://ui/title/title_screen.tscn")

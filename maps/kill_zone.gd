@@ -12,6 +12,10 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.scene_file_path == "res://player/player.tscn":
+		var waves := get_tree().get_first_node_in_group("wave_manager")
+		if waves and waves.won:  # the victory ceremony: falling off costs nothing
+			body.respawn(get_node(spawn_path).global_position)
+			return
 		KoFx.knockout(body, body.velocity, PLAYER_KO_COLOR)
 		if body.has_method("lose_heart"):
 			body.lose_heart()

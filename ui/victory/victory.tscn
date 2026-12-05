@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/victory/victory.gd" id="1_script"]
+[ext_resource type="Shader" path="res://ui/victory/amber.gdshader" id="2_amber"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/emblem.png" id="3_emblem"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/ring.png" id="4_ring"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/light_shaft.png" id="5_shaft"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/dust.png" id="6_dust"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/light_pool.png" id="11_pool"]
+[ext_resource type="Texture2D" path="res://ui/victory/textures/arrow.png" id="12_arrow"]
+[ext_resource type="FontFile" path="res://ui/font/pixel_font.fnt" id="7_font"]
+[ext_resource type="StyleBox" path="res://ui/kit/button.tres" id="8_button"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_hover.tres" id="9_button_hover"]
+[ext_resource type="StyleBox" path="res://ui/kit/button_pressed.tres" id="10_button_pressed"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_emblem"]
+size = Vector2(150, 90)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_amber"]
+shader = ExtResource("2_amber")
+shader_parameter/amount = 0.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_won"]
+font = ExtResource("7_font")
+font_size = 63
+font_color = Color(1, 0.86, 0.36, 1)
+shadow_color = Color(0.36, 0.2, 0.03, 1)
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="LabelSettings" id="LabelSettings_soon"]
+font = ExtResource("7_font")
+font_size = 14
+font_color = Color(1, 0.82, 0.23, 0.85)
+shadow_color = Color(0.004, 0.086, 0.051, 1)
+shadow_offset = Vector2(2, 2)
+
+[node name="Victory" type="Node"]
+script = ExtResource("1_script")
+
+[node name="Emblem" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Sprite" type="Sprite2D" parent="Emblem"]
+texture_filter = 1
+position = Vector2(0, -10.5)
+scale = Vector2(3, 3)
+texture = ExtResource("3_emblem")
+
+[node name="Shape" type="CollisionShape2D" parent="Emblem"]
+position = Vector2(0, -40)
+shape = SubResource("RectangleShape2D_emblem")
+
+[node name="Grade" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Rect" type="ColorRect" parent="Grade"]
+material = SubResource("ShaderMaterial_amber")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Light" type="CanvasLayer" parent="."]
+layer = 6
+follow_viewport_enabled = true
+
+[node name="Glow" type="Node2D" parent="Light"]
+texture_filter = 1
+
+[node name="Shafts" type="Node2D" parent="Light/Glow"]
+
+[node name="Shaft1" type="Sprite2D" parent="Light/Glow/Shafts"]
+modulate = Color(1, 1, 1, 0.7)
+position = Vector2(-230, -150)
+scale = Vector2(3, 3)
+texture = ExtResource("5_shaft")
+
+[node name="Shaft2" type="Sprite2D" parent="Light/Glow/Shafts"]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(-110, -165)
+scale = Vector2(2, 3)
+texture = ExtResource("5_shaft")
+
+[node name="Shaft3" type="Sprite2D" parent="Light/Glow/Shafts"]
+position = Vector2(10, -150)
+scale = Vector2(3, 3)
+texture = ExtResource("5_shaft")
+
+[node name="Shaft4" type="Sprite2D" parent="Light/Glow/Shafts"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(130, -165)
+scale = Vector2(2, 3)
+texture = ExtResource("5_shaft")
+
+[node name="Shaft5" type="Sprite2D" parent="Light/Glow/Shafts"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(250, -150)
+scale = Vector2(3, 3)
+texture = ExtResource("5_shaft")
+
+[node name="Pool" type="Sprite2D" parent="Light/Glow"]
+position = Vector2(0, -42)
+scale = Vector2(3, 3)
+texture = ExtResource("11_pool")
+
+[node name="Dust" type="CPUParticles2D" parent="Light/Glow"]
+position = Vector2(0, -130)
+amount = 24
+lifetime = 7.0
+preprocess = 7.0
+texture = ExtResource("6_dust")
+emission_shape = 3
+emission_rect_extents = Vector2(280, 130)
+direction = Vector2(0.4, 1)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+scale_amount_min = 1.0
+scale_amount_max = 1.0
+color = Color(1, 1, 1, 0.8)
+
+[node name="Ring" type="Sprite2D" parent="Light/Glow"]
+position = Vector2(0, -105)
+scale = Vector2(3, 3)
+texture = ExtResource("4_ring")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="Won" type="Label" parent="UI"]
+texture_filter = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 108.0
+offset_bottom = 180.0
+grow_horizontal = 2
+text = "YOU WON!"
+label_settings = SubResource("LabelSettings_won")
+horizontal_alignment = 1
+
+[node name="Arrow" type="Sprite2D" parent="UI"]
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("12_arrow")
+offset = Vector2(0, -5.5)
+
+[node name="Buttons" type="Control" parent="UI"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="UI/Buttons"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -150.0
+offset_right = 330.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="Endless" type="VBoxContainer" parent="UI/Buttons/Row"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Continue" type="Button" parent="UI/Buttons/Row/Endless"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+focus_mode = 0
+disabled = true
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_disabled_color = Color(0.6, 0.57, 0.7, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("8_button")
+theme_override_styles/hover = ExtResource("9_button_hover")
+theme_override_styles/pressed = ExtResource("10_button_pressed")
+theme_override_styles/focus = ExtResource("9_button_hover")
+theme_override_styles/disabled = ExtResource("8_button")
+text = "Continue? (endless)"
+
+[node name="Soon" type="Label" parent="UI/Buttons/Row/Endless"]
+layout_mode = 2
+text = "coming soon"
+label_settings = SubResource("LabelSettings_soon")
+horizontal_alignment = 1
+
+[node name="Quit" type="Button" parent="UI/Buttons/Row"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_focus_color = Color(1, 0.82, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("7_font")
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = ExtResource("8_button")
+theme_override_styles/hover = ExtResource("9_button_hover")
+theme_override_styles/pressed = ExtResource("10_button_pressed")
+theme_override_styles/focus = ExtResource("9_button_hover")
+text = "Quit"

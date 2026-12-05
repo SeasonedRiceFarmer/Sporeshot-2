@@ -31,3 +31,5 @@ You can use either:
 | [8-Bit Sound Effect Pack](https://opengameart.org/content/8-bit-sound-effect-pack) | OwlishMedia | Bouncers, enemy warning and spawn, player hurt |
 | [512 Sound Effects (8-bit style)](https://opengameart.org/content/512-sound-effects-8-bit-style) | Juhani Junkala (SubspaceAudio) | Knockout explosions, slam, wave and game over sounds |
 | [5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action) | Juhani Junkala (SubspaceAudio) | Background music |
+| [Piano & Drums, positive melancholy](https://opengameart.org/node/87531) | Dizzy Crow | Victory ceremony music |
+| [applause cheer large ext crowd encore](https://freesound.org/people/kyles/sounds/455660/) | kyles | Victory ceremony crowd |

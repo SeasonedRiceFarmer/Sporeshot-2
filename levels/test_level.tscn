@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/cursor/game_cursor.tscn" id="12_cursor"]
 [ext_resource type="PackedScene" path="res://ui/game_over/game_over.tscn" id="13_game_over"]
 [ext_resource type="PackedScene" path="res://ui/pause/pause_menu.tscn" id="14_pause"]
+[ext_resource type="PackedScene" path="res://ui/victory/victory.tscn" id="15_victory"]
 
 [node name="TestLevel" type="Node2D" unique_id=132718466]
 
@@ -19,12 +20,14 @@
 [node name="Map01SkyGrove" parent="." instance=ExtResource("4_map01")]
 position = Vector2(-864, -115)
 
+[node name="Victory" parent="." instance=ExtResource("15_victory")]
+
 [node name="Player" parent="." unique_id=2108683751 instance=ExtResource("1_k1twm")]
 position = Vector2(-240, 108)
 
 [node name="GameCamera" parent="." instance=ExtResource("11_camera")]
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." groups=["hud"]]
 layer = 10
 
 [node name="DamageVignette" parent="HUD" instance=ExtResource("9_vignette")]
