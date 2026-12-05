@@ -470,15 +470,16 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tnx7j"]
-size = Vector2(26, 38)
+size = Vector2(39, 57)
 
 [node name="Minotaur" type="CharacterBody2D" unique_id=222075846]
 script = ExtResource("1_31ljo")
 ko_rainbow = true
-ko_threshold = 100.0
+ko_threshold = 250.0
+armor = 1.6
 boss_name = "The Minotaur"
 walk_speed = 60.0
-attack_range = 90.0
+attack_range = 125.0
 windup = 0.55
 lunge_speed = 520.0
 lunge_time = 0.6
@@ -488,14 +489,15 @@ attack_damage = 22.0
 weight = 2.1
 jump_velocity = -370.0
 walk_animation = &"walk"
-label_offset = Vector2(-2, -38)
+label_offset = Vector2(-3, -60)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=405962569]
 texture_filter = 1
+scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_hnig4")
 animation = &"idle"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1820726415]
-position = Vector2(-2, -3)
+position = Vector2(-3, -4.5)
 shape = SubResource("RectangleShape2D_tnx7j")

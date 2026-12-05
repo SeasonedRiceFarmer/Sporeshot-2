@@ -9,7 +9,6 @@ const RED_AT := 120.0  ## damage at which the number is fully red
 
 var target: Node2D
 var offset := Vector2.ZERO  # in the target's local space
-var goal := 0.0  # > 0: shown as "damage/goal" (a boss that can't be knocked out before this)
 
 
 ## Adds a damage number floating at `at` above `parent` (freed together with it).
@@ -38,7 +37,7 @@ func _follow() -> void:
 
 
 func set_damage(value: float, pop := true) -> void:
-	text = str(roundi(value)) if goal <= 0.0 or value >= goal else "%d/%d" % [roundi(value), roundi(goal)]
+	text = str(roundi(value))
 	var k := clampf(value / RED_AT, 0.0, 1.0) * (COLORS.size() - 1)
 	var i := mini(int(k), COLORS.size() - 2)
 	modulate = COLORS[i].lerp(COLORS[i + 1], k - i)

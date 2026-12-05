@@ -20,7 +20,8 @@ signal knocked_out(enemy: Enemy)
 @export var ko_color := Color(0, 0, 0, 0)  ## KO beam colour; fully transparent = use the damage number's colour
 @export var ko_rainbow := false  ## always get the special rainbow KO (bosses)
 @export var ko_threshold := 0.0  ## damage needed before it can be knocked out; below it, flying off or falling in the void just sends it back to the stage
-@export var boss_name := ""  ## set for a boss: a name banner when it arrives and a bigger attack warning
+@export var boss_name := ""  ## set for a boss: a name banner and health bar when it arrives, and a bigger attack warning
+@export var armor := 1.0  ## knockback is divided by this too while damage is under ko_threshold
 
 const PLAYER_LAYER := 2
 const ENEMY_LAYER := 4
@@ -60,9 +61,6 @@ func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
 	_make_hurtbox()
 	label = DamageLabel.create(self, label_offset)
-	if ko_threshold > 0.0:
-		label.goal = ko_threshold  # shows "damage/goal" until it can be knocked out
-		label.set_damage(damage, false)
 	_make_trail()
 
 
@@ -231,6 +229,8 @@ func take_hit(hit_velocity: Vector2, power: float, from: Vector2) -> void:
 	var dir := hit_velocity.normalized() if hit_velocity.length() > 10.0 else (global_position - from).normalized()
 	dir = (dir + Vector2(0, -0.45)).normalized()  # lift so enemies arc up and away
 	var force := (base_knockback + damage * knockback_per_damage) * lerpf(0.6, 1.0, power) / weight
+	if damage < ko_threshold:
+		force /= armor  # shrugs hits off until it's worn down
 	velocity = dir * force
 	hitstun = clampf(force / 1400.0, 0.15, 0.9)
 	spin = signf(dir.x if dir.x != 0.0 else 1.0) * force / 45.0
@@ -349,9 +349,11 @@ func _boss_warning(duration: float) -> void:
 
 # Damage just reached ko_threshold: from now on it can be knocked out.
 func _threshold_reached() -> void:
-	label.goal = 0.0  # back to a plain number
 	Sfx.play(&"wave_clear", 1.25, -2.0)
+	Sfx.play(&"ko", 0.7, -6.0)
 	HitFx.spark(get_parent(), global_position + label_offset, 3.0, Color("ff3a2a"))
+	HitFx.hit_stop(get_tree(), 0.18)  # a beat to say "now you can finish it"
+	HitFx.shake(get_viewport(), 7.0)
 
 
 # Boss arrival: name banner, a dramatic zoom and a low boom.
@@ -382,10 +384,11 @@ func _announce() -> void:
 		s.shadow_offset = Vector2(6, 6) if line[1] > 30 else Vector2(3, 3)
 		l.label_settings = s
 		box.add_child(l)
+	BossBar.create(self)
 	var view := get_viewport().get_visible_rect().size
 	box.reset_size()
 	box.size.x = view.x
-	box.position = Vector2(-view.x, 130)
+	box.position = Vector2(-view.x, 190)  # under the health bar
 	var t := box.create_tween()
 	t.tween_property(box, "position:x", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_interval(2.2)
